@@ -660,7 +660,6 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
 
   const onKey = (e: KeyboardEvent) => {
     host.byKey = true;
-    // An autofill can send an event with no key.
     if (e.isComposing) return;
     if (e.key === "Escape") {
       if (host.isLoading) return host.close();
