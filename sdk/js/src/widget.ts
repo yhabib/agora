@@ -272,9 +272,9 @@ export interface Launcher {
 type AgoraWidgetTarget = "new" | "messages" | { threadId: number };
 
 const STYLES = `
-:host{all:initial;--surface:#fff;--fg:#16161a;--muted:#55555f;--shadow:0 0 0 1px rgba(16,16,24,.06),0 16px 40px -8px rgba(16,16,24,.24);
+:host{all:initial;--surface:#fff;--fg:#16161a;--muted:#55555f;--shadow:0 0 0 1px rgba(16,16,24,.06),0 16px 40px -8px rgba(16,16,24,.24);--lift:rgba(16,16,24,.32);
 font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg)}
-:host([data-theme=dark]){--surface:#151518;--fg:#ededf0;--muted:#a3a3ae;--shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 40px -8px rgba(0,0,0,.7);color-scheme:dark}
+:host([data-theme=dark]){--surface:#151518;--fg:#ededf0;--muted:#a3a3ae;--shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 40px -8px rgba(0,0,0,.7);--lift:rgba(0,0,0,.6);color-scheme:dark}
 @media print{:host{display:none}}
 *{box-sizing:border-box;font:inherit}
 [hidden]{display:none!important}

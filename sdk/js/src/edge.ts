@@ -4,20 +4,21 @@ import type { Launcher, WidgetHost } from "./widget.js";
 
 /** `direction` turns the mark for the left edge. */
 const EDGE_STYLES = `
-:host{--off:calc(env(safe-area-inset-right,0px) + var(--gap,0px))}
+:host{--disc:40px;--off:calc(env(safe-area-inset-right,0px) + var(--gap,0px))}
+@media (pointer:coarse){:host{--disc:44px}}
 .left{--off:env(safe-area-inset-left,0px);--dir:-1}
 .edge{position:fixed;top:var(--at);inset-inline-end:var(--off);z-index:${Z};display:flex;align-items:center;justify-content:flex-end;
 width:22px;height:64px;margin-top:-32px;direction:ltr;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s ${EASE}}
 .edge.left{direction:rtl}
-.mark{position:relative;flex:none;display:grid;place-items:center;width:8px;height:16px;border-radius:22px;border-start-end-radius:0;border-end-end-radius:0;background:var(--mark);color:var(--fg);
+.mark{position:relative;flex:none;display:grid;place-items:center;width:8px;height:16px;border-radius:22px;border-start-end-radius:0;border-end-end-radius:0;background:var(--mark);color:var(--page);
 transition:width .26s ${EASE},height .26s ${EASE},margin .26s ${EASE},border-radius .26s ${EASE},transform .12s ${EASE},background-color .16s,box-shadow .16s}
 .mark svg{opacity:0;transform:scale(.6);transition:opacity .12s,transform .26s ${EASE}}
 .edge:is(.near,.show) .mark{width:11px;height:20px;background:var(--mark-near)}
 .edge.unread .mark{width:12px;height:12px;margin-inline-end:4px;border-radius:22px;background:#c2410c;box-shadow:0 0 0 2px var(--page)}
 .edge:is(.lean,.key){width:60px}
-.edge:is(.lean,.key) .mark{width:40px;height:40px;margin-inline-end:8px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.edge:is(.lean,.key) .mark{width:var(--disc);height:var(--disc);margin-inline-end:8px;border-radius:22px;background:var(--ink);box-shadow:0 6px 18px -4px var(--lift)}
 .edge:is(.lean,.key) svg{opacity:1;transform:none}
-.edge.key .mark{outline:2px solid var(--fg);outline-offset:2px}
+.edge.key .mark{outline:2px solid var(--ink);outline-offset:2px}
 .edge.press .mark{transform:scale(.94)}
 .edge .bdg{top:-4px;right:-4px;opacity:0;transition:opacity .12s}
 .edge:is(.lean,.key) .bdg{opacity:1}
