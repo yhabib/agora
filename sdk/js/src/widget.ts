@@ -132,8 +132,9 @@ export interface AgoraWidgetLabels {
   /** The email address has no "@", or it has a space. */
   errorEmail: string;
   introTitle: string;
-  /** The first meeting, for a finger and for a mouse. */
+  /** @deprecated Not shown. */
   introBody: string;
+  /** @deprecated Not shown. */
   introBodyPointer: string;
   /** Title of the note for a new reply. `{team}` is `teamName`. */
   replied: string;

@@ -22,8 +22,8 @@ export const badge = (count: number) => (count > 9 ? "9+" : String(count));
 export const WORDS = {
   button: "Feedback",
   introTitle: "Problem or idea?",
-  introBody: "Tap the dot at this edge. It is on each screen.",
-  introBodyPointer: "Click the dot at this edge. It is on each screen.",
+  introBody: "",
+  introBodyPointer: "",
   unreadLabel: "Feedback, {n} new replies",
   unreadLabelOne: "Feedback, 1 new reply",
   errorOffline: "You seem to be offline. Please try again.",
