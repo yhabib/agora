@@ -279,7 +279,7 @@ export function createEdge(host: WidgetHost): Launcher {
       show(title, message.body, 6000, () => host.open({ threadId: id }));
     },
     introduce() {
-      show(words.introTitle, fine.matches ? words.introBodyPointer : words.introBody, 5200, () => host.open("new"));
+      show(words.introTitle, "", 5200, () => host.open("new"));
       document.addEventListener("pointerdown", onPress, { capture: true, signal });
     },
     fail() {

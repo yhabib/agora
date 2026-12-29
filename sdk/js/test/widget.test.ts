@@ -1008,7 +1008,7 @@ describe("first meeting, reply note, menu and slot", () => {
     expect(isTab(first.root)).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(isTab(first.root)).toBe(true);
-    expect(tabOf(first.root).textContent).toContain("Problem or idea?");
+    expect(tabOf(first.root).textContent).toBe("Problem or idea?");
     await vi.advanceTimersByTimeAsync(5200);
     expect(isTab(first.root)).toBe(false);
     expect(states).toEqual(["intro", "rest"]);
