@@ -1,0 +1,121 @@
+<!doctype html>
+<!--
+  Source of public/og.png. Run this command from src/frontend/:
+  chromium --headless --hide-scrollbars --window-size=1200,630 --screenshot=public/og.png og/og.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Agora: Open Graph image</title>
+    <style>
+      @font-face {
+        font-family: "Inter Variable";
+        src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        padding: 80px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #f6f6f7;
+        color: #16161a;
+        font-family: "Inter Variable", sans-serif;
+        font-feature-settings: "cv11", "ss01";
+        -webkit-font-smoothing: antialiased;
+      }
+      .logo {
+        position: absolute;
+        top: 80px;
+        left: 80px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 64px;
+        letter-spacing: -0.01em;
+      }
+      .logo img {
+        width: 64px;
+        height: 64px;
+      }
+      /* The text block starts below the logo, so that the two do not touch. */
+      .text {
+        max-width: 760px;
+        margin-top: 88px;
+      }
+      h1 {
+        font-size: 84px;
+        font-weight: 650;
+        line-height: 88px;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+      p {
+        margin-top: 24px;
+        color: #55555f;
+        font-size: 32px;
+        line-height: 44px;
+        text-wrap: balance;
+      }
+      /* The launcher of sdk/js/src/widget.ts at 2x. */
+      .launcher {
+        position: absolute;
+        top: 50%;
+        right: 80px;
+        height: 80px;
+        padding: 0 30px 0 24px;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-radius: 999px;
+        background: #16161a;
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 600;
+        box-shadow:
+          0 2px 4px rgb(0 0 0 / 0.2),
+          0 12px 32px -8px rgb(0 0 0 / 0.3);
+      }
+      .badge {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        background: #c2410c;
+        box-shadow: 0 0 0 4px #f6f6f7;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 36px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="logo"><img src="../public/favicon.svg" alt="" />Agora</div>
+    <div class="text">
+      <h1>All your users, one inbox.</h1>
+      <p>Feedback from every app you ship. The answer shows up inside the app.</p>
+    </div>
+    <div class="launcher">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5h16v11H8l-4 4z" />
+      </svg>
+      Feedback
+      <span class="badge">1</span>
+    </div>
+  </body>
+</html>

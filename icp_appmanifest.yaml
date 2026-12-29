@@ -1,0 +1,8 @@
+# The engine console reads this file when a person installs the bundle by upload
+# ("Upload a bundle"). `icp project bundle` copies it into the bundle.
+name: Agora
+description: One feedback inbox for all your apps. Your users read your reply inside the app.
+main_canister: frontend
+canisters:
+  - backend
+  - frontend

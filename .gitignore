@@ -1,0 +1,15 @@
+.mops
+.migrations-*/
+node_modules/
+dist/
+# The canister ids of one install (.icp/data) and the cache of the icp CLI.
+.icp/
+# The values of one install, see deploy/owner.example.sh.
+deploy/owner.sh
+# The files that scripts/release.sh writes.
+release/
+.env
+.DS_Store
+*.wasm
+.build/
+.swiftpm/

@@ -1,0 +1,82 @@
+# The validation of the repository. The checks are in scripts/validate.sh, so a new check needs no
+# change here. It does not run on a push to a branch: a pull request starts it.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  ICP_CLI_VERSION: 1.8.0
+  IC_WASM_VERSION: 0.11.1
+  MOPS_VERSION: 3.5.1
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install mops
+        run: npm install --global --no-audit --no-fund "ic-mops@$MOPS_VERSION"
+
+      - name: Validate
+        run: bash scripts/validate.sh
+
+  # Builds the release files as release.yml does, then installs the bundle on a local network.
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install icp-cli, ic-wasm and mops
+        run: npm install --global --no-audit --no-fund "@icp-sdk/icp-cli@$ICP_CLI_VERSION" "@icp-sdk/ic-wasm@$IC_WASM_VERSION" "ic-mops@$MOPS_VERSION"
+
+      - name: Build the release files
+        env:
+          RELEASE_ALLOW_UNRELEASED: "1"
+        run: |
+          mops install --locked
+          version="$(node -p 'require("./src/frontend/package.json").version')"
+          bash scripts/release.sh "v$version" "$RUNNER_TEMP/release"
+
+      - name: Install the bundle and use it
+        env:
+          # `icp network start` asks the GitHub API for a version. With no token, it can hit the rate limit.
+          ICP_CLI_GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/bundle-test.sh "$RUNNER_TEMP/release/agora.icp"
+
+  swift:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Swift tests
+        working-directory: sdk/swift
+        run: swift test

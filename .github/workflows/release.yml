@@ -1,0 +1,58 @@
+# A tag vX.Y.Z makes a GitHub release. scripts/release.sh builds the files: the bundle agora.icp,
+# the WASMs, the npm package of the web SDK and SHA256SUMS. The notes are the section of the version
+# in CHANGELOG.md. This workflow does not deploy, and it does not publish to npm.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+env:
+  ICP_CLI_VERSION: 1.8.0
+  IC_WASM_VERSION: 0.11.1
+  MOPS_VERSION: 3.5.1
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install icp-cli, ic-wasm and mops
+        run: npm install --global --no-audit --no-fund "@icp-sdk/icp-cli@$ICP_CLI_VERSION" "@icp-sdk/ic-wasm@$IC_WASM_VERSION" "ic-mops@$MOPS_VERSION"
+
+      - name: Build the release files
+        run: |
+          mops install --locked
+          bash scripts/release.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/release"
+
+      - name: Install the bundle and use it
+        env:
+          # `icp network start` asks the GitHub API for a version. With no token, it can hit the rate limit.
+          ICP_CLI_GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/bundle-test.sh "$RUNNER_TEMP/release/agora.icp"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="$RUNNER_TEMP/release"
+          files=()
+          for f in "$out"/*; do
+            [ "$(basename "$f")" = notes.md ] || files+=("$f")
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file "$out/notes.md"

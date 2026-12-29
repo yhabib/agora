@@ -1,0 +1,343 @@
+type UpdateProjectInput = 
+ record {
+   allowedOrigins: vec text;
+   color: text;
+   description: text;
+   name: text;
+ };
+type SubmitInput = 
+ record {
+   email: opt text;
+   kind: Kind;
+   message: text;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   name: opt text;
+   title: opt text;
+   userId: opt text;
+ };
+type Status = 
+ variant {
+   declined;
+   done;
+   inProgress;
+   new;
+   planned;
+ };
+type Stats = 
+ record {
+   byKind: vec record {
+                 Kind;
+                 nat;
+               };
+   byProject: vec record {
+                    text;
+                    nat;
+                  };
+   byStatus: vec record {
+                   Status;
+                   nat;
+                 };
+   daily: vec nat;
+   open: nat;
+   total: nat;
+   unread: nat;
+ };
+type SortOrder = 
+ variant {
+   activity;
+   newest;
+   oldest;
+ };
+type Result_Thread = 
+ variant {
+   err: Error;
+   ok: PublicThread;
+ };
+type Result_Stats = 
+ variant {
+   err: Error;
+   ok: Stats;
+ };
+type Result_Receipt = 
+ variant {
+   err: Error;
+   ok: Receipt;
+ };
+type Result_Projects = 
+ variant {
+   err: Error;
+   ok: vec Project;
+ };
+type Result_Project = 
+ variant {
+   err: Error;
+   ok: Project;
+ };
+type Result_Nat = 
+ variant {
+   err: Error;
+   ok: nat;
+ };
+type Result_Many = 
+ variant {
+   err: Error;
+   ok: ManyResult;
+ };
+type Result_List = 
+ variant {
+   err: Error;
+   ok: ListResult;
+ };
+type Result_Feedback = 
+ variant {
+   err: Error;
+   ok: Feedback;
+ };
+type Result_Admins = 
+ variant {
+   err: Error;
+   ok: vec principal;
+ };
+type Result_ = 
+ variant {
+   err: Error;
+   ok;
+ };
+type Receipt = 
+ record {
+   id: nat;
+   token: text;
+ };
+type PublicThread = 
+ record {
+   createdAt: int;
+   id: nat;
+   kind: Kind;
+   message: text;
+   messages: vec Message;
+   projectId: text;
+   status: Status;
+   title: text;
+   updatedAt: int;
+ };
+type Project = 
+ record {
+   allowedOrigins: vec text;
+   apiKey: text;
+   archived: bool;
+   color: text;
+   createdAt: int;
+   description: text;
+   feedbackCount: nat;
+   id: text;
+   lastFeedbackAt: opt int;
+   limitedUntil: opt int;
+   name: text;
+   openCount: nat;
+   rejectedToday: nat;
+   submissionsToday: nat;
+   unreadCount: nat;
+   waitingCount: nat;
+ };
+type Priority = 
+ variant {
+   high;
+   low;
+   medium;
+   urgent;
+ };
+type Note = 
+ record {
+   body: text;
+   createdAt: int;
+   id: nat;
+ };
+type Message = 
+ record {
+   author: Author;
+   body: text;
+   createdAt: int;
+   id: nat;
+ };
+type Me = 
+ record {
+   isAdmin: bool;
+   isController: bool;
+   "principal": principal;
+ };
+type ManyResult = 
+ record {
+   items: vec Feedback;
+   missing: vec nat;
+   rest: vec nat;
+ };
+type ListResult = 
+ record {
+   items: vec FeedbackSummary;
+   total: nat;
+ };
+type ListQuery = 
+ record {
+   closedOnly: opt bool;
+   kind: opt Kind;
+   limit: nat;
+   offset: nat;
+   openOnly: bool;
+   priority: opt Priority;
+   projectId: opt text;
+   search: opt text;
+   sort: SortOrder;
+   status: opt Status;
+   tag: opt text;
+   unreadOnly: bool;
+ };
+type Kind = 
+ variant {
+   bug;
+   feature;
+   general;
+   question;
+ };
+type HttpResponse = 
+ record {
+   body: blob;
+   headers: vec HeaderField;
+   status_code: nat16;
+   upgrade: opt bool;
+ };
+type HttpRequest = 
+ record {
+   body: blob;
+   certificate_version: opt nat16;
+   headers: vec HeaderField;
+   method: text;
+   url: text;
+ };
+type HeaderField = 
+ record {
+   text;
+   text;
+ };
+type FeedbackSummary = 
+ record {
+   createdAt: int;
+   email: opt text;
+   id: nat;
+   kind: Kind;
+   lastActivityAt: int;
+   messageCount: nat;
+   name: opt text;
+   preview: text;
+   priority: opt Priority;
+   projectId: text;
+   status: Status;
+   tags: vec text;
+   title: text;
+   unread: bool;
+   updatedAt: int;
+ };
+type FeedbackPatch = 
+ record {
+   kind: opt Kind;
+   priority: opt opt Priority;
+   status: opt Status;
+   tags: opt vec text;
+ };
+type Feedback = 
+ record {
+   createdAt: int;
+   email: opt text;
+   id: nat;
+   kind: Kind;
+   lastActivityAt: int;
+   message: text;
+   messages: vec Message;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   name: opt text;
+   notes: vec Note;
+   priority: opt Priority;
+   projectId: text;
+   status: Status;
+   tags: vec text;
+   title: text;
+   unread: bool;
+   updatedAt: int;
+   userId: opt text;
+ };
+type Error = 
+ variant {
+   conflict: text;
+   invalid: text;
+   notAuthorized;
+   notFound;
+   rateLimited;
+ };
+type CreateProjectInput = 
+ record {
+   allowedOrigins: vec text;
+   color: text;
+   description: text;
+   id: text;
+   name: text;
+ };
+type BulkPatch = 
+ record {
+   read: opt bool;
+   status: opt Status;
+ };
+type Author = 
+ variant {
+   admin;
+   user;
+ };
+service : {
+  /// Controllers (bootstrap) and existing admins may add admins.
+  addAdmin: (p: principal) -> (Result_);
+  /// Private admin note.
+  addNote: (id: nat, body: text) -> (Result_Feedback);
+  /// Applies the patch to every existing id; returns how many were updated.
+  bulkUpdate: (ids: vec nat, patch: BulkPatch) -> (Result_Nat);
+  /// The caller becomes the first admin. The code is in the canister log.
+  claimAdmin: (code: text) -> (Result_);
+  createProject: (input: CreateProjectInput) -> (Result_Project);
+  deleteFeedback: (id: nat) -> (Result_);
+  deleteNote: (id: nat, noteId: nat) -> (Result_Feedback);
+  /// Deletes the project, its API key, and all of its feedback.
+  deleteProject: (id: text) -> (Result_);
+  /// Markdown guide to the API's behavior: auth, units, irreversible calls.
+  getApiDoc: () -> (text) query;
+  /// Does not mark the feedback as read.
+  getFeedback: (id: nat) -> (Result_Feedback) query;
+  /// At most 20 ids. Does not mark the feedback as read.
+  getFeedbackMany: (ids: vec nat) -> (Result_Many) query;
+  getStats: () -> (Result_Stats) query;
+  getThread: (id: nat, token: text) -> (Result_Thread) query;
+  /// `false` on a new install: the admin UI then asks for the setup code.
+  hasAdmin: () -> (bool) query;
+  http_request: (_request: HttpRequest) -> (HttpResponse) query;
+  http_request_update: (request: HttpRequest) -> (HttpResponse);
+  listAdmins: () -> (Result_Admins) query;
+  listFeedback: (q: ListQuery) -> (Result_List) query;
+  listProjects: () -> (Result_Projects) query;
+  markRead: (id: nat, read: bool) -> (Result_);
+  postUserMessage: (id: nat, token: text, body: text) -> (Result_Thread);
+  removeAdmin: (p: principal) -> (Result_);
+  /// Public reply, visible to the submitter. Marks the thread read.
+  reply: (id: nat, body: text) -> (Result_Feedback);
+  /// Starts all rate limits of the project from 0, also those of its threads.
+  resetLimits: (projectId: text) -> (Result_Project);
+  rotateProjectKey: (id: text) -> (Result_Project);
+  setProjectArchived: (id: text, archived: bool) -> (Result_Project);
+  submitFeedback: (apiKey: text, input: SubmitInput) -> (Result_Receipt);
+  updateFeedback: (id: nat, patch: FeedbackPatch) -> (Result_Feedback);
+  updateProject: (id: text, input: UpdateProjectInput) -> (Result_Project);
+  whoami: () -> (Me) query;
+  /// Writes the setup code to the canister log again, one time in a minute at most. The answer has no part of the code.
+  writeSetupCode: () -> (Result_);
+}

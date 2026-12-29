@@ -1,0 +1,142 @@
+// Version: 4.0.0
+type Author__377862168 = {#admin; #user};
+type Author__63363844 = {#admin; #user};
+type Data__44217153<K, V> = {var count : Nat__227979830; kvs : [var ?(K, V)]};
+type Data__846125122<T> = {var count : Nat__227979830; elements : [var ?T]};
+type FeedbackInternal__425372002 =
+  {
+    createdAt : Int;
+    email : ?Text;
+    id : Nat;
+    var kind : Kind__355885248;
+    var lastActivityAt : Int;
+    message : Text;
+    messages : List__836382695<Message__445843841>;
+    metadata : [(Text, Text)];
+    name : ?Text;
+    var nextMessageId : Nat;
+    var nextNoteId : Nat;
+    notes : List__836382695<Note__29910324>;
+    var priority : ?Priority__32848386;
+    projectId : Text;
+    var status : Status__44754529;
+    var tags : [Text];
+    title : Text;
+    token : Text;
+    var unread : Bool;
+    var updatedAt : Int;
+    userId : ?Text
+  };
+type FeedbackInternal__429214577 =
+  {
+    createdAt : Int;
+    email : ?Text;
+    id : Nat;
+    var kind : Kind__583902953;
+    var lastActivityAt : Int;
+    message : Text;
+    messages : List__836382695<Message__709044360>;
+    metadata : [(Text, Text)];
+    name : ?Text;
+    var nextMessageId : Nat;
+    var nextNoteId : Nat;
+    notes : List__836382695<Note__662297175>;
+    var priority : ?Priority__189076501;
+    projectId : Text;
+    var status : Status__1036323064;
+    var tags : [Text];
+    title : Text;
+    token : Text;
+    var unread : Bool;
+    var updatedAt : Int;
+    userId : ?Text
+  };
+type Internal__23036296<T> =
+  {children : [var ?Node__620761243<T>]; data : Data__846125122<T>};
+type Internal__283199666<K, V> =
+  {children : [var ?Node__204828119<K, V>]; data : Data__44217153<K, V>};
+type Kind__355885248 = {#bug; #feature; #general; #question};
+type Kind__583902953 = {#bug; #feature; #general; #question};
+type Leaf__598469445<K, V> = {data : Data__44217153<K, V>};
+type Leaf__948582970<T> = {data : Data__846125122<T>};
+type List__355132335<T> =
+  {
+    var blockIndex : Nat__227979830;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__227979830
+  };
+type List__836382695<T> = List__355132335<T>;
+type Map__230067015<K, V> = Map__405889023<K, V>;
+type Map__405889023<K, V> = Map__603270868<K, V>;
+type Map__603270868<K, V> =
+  {var root : Node__204828119<K, V>; var size : Nat__227979830};
+type Message__445843841 =
+  {author : Author__377862168; body : Text; createdAt : Int; id : Nat};
+type Message__709044360 =
+  {author : Author__63363844; body : Text; createdAt : Int; id : Nat};
+type Nat__227979830 = Nat__920180692;
+type Nat__920180692 = Nat;
+type NewActor__846891942 =
+  {
+    admins : Set__70493310<Principal>;
+    apiKeys : Map__230067015<Text, Text>;
+    counters : {var nextFeedbackId : Nat};
+    feedback : Map__230067015<Nat, FeedbackInternal__429214577>;
+    projects : Map__230067015<Text, ProjectInternal__285454522>
+  };
+type Node__204828119<K, V> =
+  {#internal : Internal__283199666<K, V>; #leaf : Leaf__598469445<K, V>};
+type Node__620761243<T> =
+  {#internal : Internal__23036296<T>; #leaf : Leaf__948582970<T>};
+type Note__29910324 = {body : Text; createdAt : Int; id : Nat};
+type Note__662297175 = {body : Text; createdAt : Int; id : Nat};
+type OldActor__249134490 = {};
+type Priority__189076501 = {#high; #low; #medium; #urgent};
+type Priority__32848386 = {#high; #low; #medium; #urgent};
+type ProjectInternal__285454522 =
+  {
+    var allowedOrigins : [Text];
+    var apiKey : Text;
+    var archived : Bool;
+    var color : Text;
+    createdAt : Int;
+    var description : Text;
+    id : Text;
+    var name : Text
+  };
+type ProjectInternal__810576563 =
+  {
+    var allowedOrigins : [Text];
+    var apiKey : Text;
+    var archived : Bool;
+    var color : Text;
+    createdAt : Int;
+    var description : Text;
+    id : Text;
+    var name : Text
+  };
+type Set__1053317950<T> =
+  {var root : Node__620761243<T>; var size : Nat__227979830};
+type Set__70493310<T> = Set__1053317950<T>;
+type Status__1036323064 = {#declined; #done; #inProgress; #new; #planned};
+type Status__44754529 = {#declined; #done; #inProgress; #new; #planned};
+{
+  "20261108_200000" : OldActor__249134490 -> NewActor__846891942
+}
+actor  {
+  stable admins :
+    {var root : Node__620761243<Principal>; var size : Nat__227979830};
+  stable apiKeys :
+    {var root : Node__204828119<Text, Text>; var size : Nat__227979830};
+  stable counters : {var nextFeedbackId : Nat};
+  stable feedback :
+    {
+      var root : Node__204828119<Nat, FeedbackInternal__425372002>;
+      var size : Nat__227979830
+    };
+  stable projects :
+    {
+      var root : Node__204828119<Text, ProjectInternal__810576563>;
+      var size : Nat__227979830
+    }
+};
