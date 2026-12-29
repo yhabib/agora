@@ -282,7 +282,7 @@ All options of `createAgora` work here too, or pass your own `client`.
 | `point` | `"controls"` | What the point step can name. `"labels"`: only a `data-agora-label`. `false`: no point step. |
 | `screen` | first visible `data-agora-region` | A function that returns the name of the current screen |
 | `shortcut` | `"Alt+Shift+F"` | `false` turns it off. |
-| `intro` | `"auto"` | The first note next to the dot, one time on each device. `"manual"`: only with `introduce()`. `false`: never. |
+| `intro` | `"auto"` | The large half dot for a new person, and the first note next to it, one time on each device. `"manual"`: the note shows only with `introduce()`. `false`: no large half dot and no note. |
 | `hidden` | `false` | Start with the dot hidden. `open()`, the shortcut and `data-agora-open` still work, and `onUnreadChange` still reports a reply. |
 | `replies` | `true` | `false` shows the form only. |
 | `replyCheckIntervalMs` | `300000` | Shortest time between two automatic checks for replies, also across page loads |
@@ -304,7 +304,7 @@ A device without a thread makes no request.
 | `open(target?)` | `"new"`, `"messages"` or `{ threadId }` |
 | `close()`, `destroy()` | |
 | `point()` | Starts the point step. |
-| `introduce()` | Shows the first note now, if it did not show before on this device. |
+| `introduce()` | Shows the first note now, if it did not show before on this device and the person did not open the panel. With `intro: false` it does nothing. |
 | `setHidden(hidden)` | Hides or shows the dot, for example in a game. This is not stored. A new reply does not show the dot: it waits until `setHidden(false)`. |
 | `bind(element)` | Makes an element open the panel. Returns a function that removes the binding. |
 | `refresh()` | Checks for replies now. Resolves with the unread count. |

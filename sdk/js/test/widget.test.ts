@@ -1254,8 +1254,9 @@ describe("large half dot", () => {
 
   it("waits with the note for introduce() with `manual`", async () => {
     const { load } = device();
-    const { widget, note } = await load({ intro: "manual" });
+    const { widget, isLarge, note } = await load({ intro: "manual" });
     await vi.advanceTimersByTimeAsync(3000);
+    expect(isLarge()).toBe(true);
     expect(note()).toBeUndefined();
     widget.introduce();
     expect(note()).toBe("Problem or idea?");
@@ -1272,6 +1273,16 @@ describe("large half dot", () => {
     widget.introduce();
     await vi.advanceTimersByTimeAsync(0);
     expect(widget.state).toBe("intro");
+  });
+
+  it("never shows with `intro: false`, and shows no note", async () => {
+    const { load, mark } = device();
+    const { widget, isLarge, note } = await load({ intro: false });
+    widget.introduce();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(isLarge()).toBe(false);
+    expect(note()).toBeUndefined();
+    expect(mark()).toBeNull();
   });
 
   it("is not there while a reply waits", async () => {

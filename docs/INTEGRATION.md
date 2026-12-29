@@ -91,7 +91,7 @@ A person can hide the dot. So also add a button to your settings or your menu. I
 | `data-lang` | `en` | `es` shows the dot in Spanish. |
 | `data-point` | `controls` | What a person can point at. See [What the dot sends](#what-the-dot-sends). `labels` or `false`. |
 | `data-email` | `true` | `false` removes the email field. |
-| `data-intro` | `auto` | The first note next to the dot, one time on each device. `false`: never. `manual`: only when your code calls `introduce()`. |
+| `data-intro` | `auto` | The large half dot for a new person, and the first note next to it, one time on each device. `false`: no large half dot and no note. `manual`: the note shows only when your code calls `introduce()`. |
 | `data-shortcut` | `Alt+Shift+F` | The keys that open the panel. `false` turns them off. |
 | `data-hidden` | | Hides the dot. A `data-agora-open` button still opens the panel. |
 

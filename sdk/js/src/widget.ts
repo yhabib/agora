@@ -56,8 +56,9 @@ export interface AgoraWidgetOptions extends Partial<AgoraOptions> {
   /** Keyboard shortcut that opens and closes the panel. Default "Alt+Shift+F". `false` turns it off. */
   shortcut?: string | false;
   /**
-   * The first meeting: a short note next to the edge mark, one time on each device. "auto" shows it 1200 ms
-   * after the first mount, "manual" only with `introduce()`. Default "auto".
+   * The first meeting: a large half dot in the first 5 visits, until the person opens the panel, and a short
+   * note next to it, one time on each device. "auto" shows the note 1200 ms after the first mount, "manual" only
+   * with `introduce()`. `false`: no large half dot and no note. Default "auto".
    */
   intro?: "auto" | "manual" | false;
   /** Start with the entry point hidden, until `setHidden(false)`. `open()` still works. */
@@ -173,7 +174,7 @@ export interface AgoraWidget {
   refresh(): Promise<number>;
   /** Starts the point step: the person picks a thing on the screen, and writes about it. */
   point(): void;
-  /** Shows the first meeting now, if it did not show before on this device. */
+  /** Shows the first note now, if it did not show before on this device and the person did not open the panel. */
   introduce(): void;
   /** Hides or shows the entry point, for example in a game. A new reply does not show it. */
   setHidden(hidden: boolean): void;
@@ -435,7 +436,7 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
 
   const unreadIn = (r: AgoraReceipt) => countUnread(host.cache.get(r.id) ?? { messages: [] }, r.lastSeenAt);
 
-  const isQuiet = () => mark.met || host.receipts.length;
+  const isQuiet = () => mark.met || host.receipts.length || intro === false;
 
   const life = new AbortController();
   const { signal } = life;
@@ -464,7 +465,7 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
       const now = Date.now();
       // 5 visits, 8 hours or more apart.
       const fresh = Math.abs(now - mark.at) >= 28_800_000;
-      const large = intro === "auto" && !isQuiet() && mark.seen < (fresh ? 5 : 6);
+      const large = !isQuiet() && mark.seen < (fresh ? 5 : 6);
       if (large && fresh && !host.isHidden() && !document.hidden) saveMark({ seen: mark.seen + 1, at: now });
       return large;
     },
