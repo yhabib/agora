@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readColor } from "../src/color.js";
 import { markAlpha } from "../src/edge.js";
 import { memoryStorage } from "../src/index.js";
 import { allLabels } from "../src/labels.js";
 import { es } from "../src/locales/es.js";
 import { describe as describeThing } from "../src/point.js";
-import { mountAgoraWidget, type AgoraWidgetOptions } from "../src/widget.js";
+import { mountAgoraWidget, parts, type AgoraWidget, type AgoraWidgetOptions } from "../src/widget.js";
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -1149,6 +1149,179 @@ describe("first meeting, reply note, menu and slot", () => {
     await submit(root);
     widget.close();
     expect(states).toEqual(["compose", "point", "compose", "sending", "sent", "rest"]);
+  });
+});
+
+describe("large half dot", () => {
+  const HOURS_8 = 28_800_000;
+  const NOW = Date.UTC(2026, 0, 1);
+  const RECEIPT = JSON.stringify([{ id: 7, token: "agt_t", kind: "bug", title: "T", createdAt: 1, lastSeenAt: 9 }]);
+  beforeEach(() => void vi.useFakeTimers({ now: NOW }));
+
+  /** A device that keeps its storage between the page loads. */
+  function device(stored: object | null = null, more: Record<string, string> = {}) {
+    const storage = memoryStorage({ ...(stored && { "agora:app:mark": JSON.stringify(stored) }), ...more });
+    return {
+      storage,
+      mark: () => JSON.parse((storage.getItem("agora:app:mark") as string | null) ?? "null"),
+      async load(extra: Partial<AgoraWidgetOptions> = {}) {
+        const { root, widget } = await mount(async () => json(201, {}), { storage, namespace: "app", ...extra });
+        const edge = root.querySelector<HTMLButtonElement>(".edge")!;
+        return { root, widget, edge, isLarge: () => edge.classList.contains("big"), note: () => root.querySelector(".tab.open")?.textContent };
+      },
+    };
+  }
+
+  it("shows in 5 visits that start 8 hours or more apart", async () => {
+    const { load, mark } = device();
+    for (let visit = 1; visit <= 5; visit++) {
+      expect((await load()).isLarge()).toBe(true);
+      expect(mark()).toMatchObject({ met: false, seen: visit, at: Date.now() });
+      vi.setSystemTime(Date.now() + HOURS_8 - 1);
+      expect((await load()).isLarge()).toBe(true);
+      expect(mark().seen).toBe(visit);
+      vi.setSystemTime(Date.now() + 1);
+    }
+    expect((await load()).isLarge()).toBe(false);
+    expect(mark().seen).toBe(5);
+  });
+
+  it("stays while the note shows and after a press in the app", async () => {
+    const { load, mark } = device();
+    const { isLarge, note } = await load();
+    expect(mark().said).toBe(false);
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(note()).toBe("Problem or idea?");
+    expect(mark().said).toBe(true);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true, composed: true }));
+    expect(note()).toBeUndefined();
+    expect(isLarge()).toBe(true);
+    const reload = await load();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(reload.note()).toBeUndefined();
+    expect(reload.isLarge()).toBe(true);
+  });
+
+  it.each<[string, (dot: { widget: AgoraWidget; edge: HTMLElement }) => void]>([
+    ["a press on the dot", ({ edge }) => edge.click()],
+    ["an element of the app", () => document.querySelector<HTMLElement>("[data-agora-open]")!.click()],
+    ["open()", ({ widget }) => widget.open()],
+    ["point()", ({ widget }) => widget.point()],
+  ])("ends for good after %s", async (_, act) => {
+    document.body.innerHTML = "<button data-agora-open>Help</button>";
+    const { load, mark } = device();
+    const dot = await load();
+    act(dot);
+    expect(mark().met).toBe(true);
+    dot.widget.close();
+    expect(dot.isLarge()).toBe(false);
+    expect((await load()).isLarge()).toBe(false);
+  });
+
+  it("stays if the code of the panel does not load", async () => {
+    const original = parts.panel;
+    parts.panel = () => Promise.reject(new Error("offline"));
+    const { load, mark } = device();
+    const { edge, isLarge } = await load();
+    edge.click();
+    await vi.advanceTimersByTimeAsync(0);
+    parts.panel = original;
+    expect(mark().met).toBe(false);
+    expect(isLarge()).toBe(true);
+  });
+
+  it.each<[string, object | null, Record<string, string>, boolean]>([
+    // The version before `seen` set `met` when the note showed.
+    ["the mark of the old version", { met: true }, {}, true],
+    ["the mark of this version", { met: true, seen: 1 }, {}, false],
+    ["a receipt and no mark", null, { "agora:app:receipts": RECEIPT }, false],
+    ["a receipt and the mark of the old version", { met: true }, { "agora:app:receipts": RECEIPT }, false],
+  ])("shows no note for %s", async (_, stored, more, large) => {
+    const { load } = device(stored, more);
+    const { widget, isLarge, note } = await load();
+    expect(isLarge()).toBe(large);
+    widget.introduce();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(note()).toBeUndefined();
+  });
+
+  it("ends for a person of the old version after one open", async () => {
+    const { load, mark } = device({ met: true, hidden: false });
+    (await load()).widget.open();
+    expect(mark()).toMatchObject({ met: true, seen: 1 });
+    expect((await load()).isLarge()).toBe(false);
+  });
+
+  it("waits with the note for introduce() with `manual`", async () => {
+    const { load } = device();
+    const { widget, note } = await load({ intro: "manual" });
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(note()).toBeUndefined();
+    widget.introduce();
+    expect(note()).toBe("Problem or idea?");
+    widget.introduce();
+    await vi.advanceTimersByTimeAsync(5200);
+    widget.introduce();
+    expect(note()).toBeUndefined();
+  });
+
+  it("does not lose an introduce() right after the mount", async () => {
+    const { storage } = device();
+    const widget = mountAgoraWidget({ endpoint: "https://x.icp.net", apiKey: "agp_0123456789abcdef0123456789abcdef", storage, intro: "manual" });
+    mounted.push(widget);
+    widget.introduce();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(widget.state).toBe("intro");
+  });
+
+  it("is not there while a reply waits", async () => {
+    const { server, options } = reply();
+    const { root, widget } = await mount(server, options);
+    await widget.refresh();
+    expect(root.querySelector(".edge")!.className).toMatch(/unread/);
+    expect(root.querySelector(".edge")!.className).not.toMatch(/big/);
+  });
+
+  it("counts no visit while the app hides the dot", async () => {
+    const { load, mark } = device();
+    const { widget, isLarge } = await load({ hidden: true });
+    expect(mark()).toBeNull();
+    widget.setHidden(false);
+    expect(isLarge()).toBe(true);
+    expect(mark().seen).toBe(1);
+  });
+
+  it("counts a visit when the person comes back to the tab", async () => {
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const { load, mark } = device();
+    await load();
+    expect(mark()).toBeNull();
+    const show = () => document.dispatchEvent(new Event("visibilitychange"));
+    hidden.mockReturnValue(false);
+    show();
+    expect(mark().seen).toBe(1);
+    vi.setSystemTime(Date.now() + HOURS_8);
+    show();
+    expect(mark().seen).toBe(2);
+    hidden.mockRestore();
+  });
+
+  it("shows nothing until a slow storage answers", async () => {
+    const { storage } = device({ met: true, seen: 1 });
+    const slow = { ...storage, getItem: (key: string) => new Promise<string | null>((r) => setTimeout(() => r(storage.getItem(key) as string | null), 50)) };
+    const { root } = await mount(async () => json(201, {}), { storage: slow, namespace: "app" });
+    const edge = root.querySelector<HTMLElement>(".edge")!;
+    expect(edge.hidden).toBe(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(edge.hidden).toBe(false);
+    expect(edge.classList.contains("big")).toBe(false);
+  });
+
+  it("does not count or show the note after destroy()", async () => {
+    const { storage, mark } = device();
+    mountAgoraWidget({ endpoint: "https://x.icp.net", apiKey: "agp_0123456789abcdef0123456789abcdef", storage, namespace: "app" }).destroy();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(mark()).toBeNull();
   });
 });
 

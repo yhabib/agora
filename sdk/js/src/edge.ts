@@ -14,6 +14,8 @@ width:22px;height:64px;margin-top:-32px;direction:ltr;outline:none;touch-action:
 transition:width .26s ${EASE},height .26s ${EASE},margin .26s ${EASE},border-radius .26s ${EASE},transform .12s ${EASE},background-color .16s,box-shadow .16s}
 .mark svg{opacity:0;transform:scale(.6);transition:opacity .12s,transform .26s ${EASE}}
 .edge:is(.near,.show) .mark{width:11px;height:20px;background:var(--mark-near)}
+.edge.big .mark{width:calc(var(--disc)/2);height:var(--disc);background:var(--ink)}
+.edge.big svg{opacity:1;transform:scale(.7)}
 .edge.unread .mark{width:12px;height:12px;margin-inline-end:4px;border-radius:22px;background:#c2410c;box-shadow:0 0 0 2px var(--page)}
 .edge:is(.lean,.key){width:60px}
 .edge:is(.lean,.key) .mark{width:var(--disc);height:var(--disc);margin-inline-end:8px;border-radius:22px;background:var(--ink);box-shadow:0 6px 18px -4px var(--lift)}
@@ -24,10 +26,11 @@ transition:width .26s ${EASE},height .26s ${EASE},margin .26s ${EASE},border-rad
 .edge:is(.lean,.key) .bdg{opacity:1}
 .edge.away:not(.key){opacity:0;pointer-events:none}
 :host([popover]) .edge,.edge.gone{opacity:0;visibility:hidden;transition:opacity .2s ${EASE},visibility 0s .2s}
-.tab{position:fixed;top:var(--at);right:calc(24px + var(--off));z-index:${Z};max-width:min(264px,calc(100vw - 48px));padding:9px 14px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);
+.tab{position:fixed;top:var(--at);right:calc(24px + var(--off));z-index:${Z};max-width:min(264px,calc(100vw - 54px));padding:9px 14px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);
 text-align:start;overflow-wrap:anywhere;visibility:hidden;pointer-events:none;opacity:0;transform:translate(calc(22px*var(--dir,1)),-50%) scale(.2);transform-origin:right center;transition:opacity .22s ease-in,transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
 .tab.left{right:auto;left:calc(24px + var(--off));transform-origin:left center}
 .tab.open{visibility:visible;pointer-events:auto;opacity:1;transform:translate(0,-50%);transition:opacity .28s ${EASE},transform .32s ${EASE},translate .26s ${EASE}}
+.edge.big+div .tab{translate:calc(-6px*var(--dir,1))}
 .edge:is(.lean,.key)+div .tab{translate:calc(-36px*var(--dir,1))}
 .tab b{display:block;font-weight:650;font-size:13.5px}
 .tab span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;color:var(--muted);font-size:12.5px}
@@ -112,7 +115,7 @@ export function createEdge(host: WidgetHost): Launcher {
 
   const side = left ? " left" : "";
   const box = document.createElement("div");
-  box.innerHTML = `<button class="edge${side}" type="button" aria-haspopup="dialog"><span class="mark">${glyph(20)}<span class="bdg" aria-hidden="true" hidden></span></span></button><div role="status"><button class="tab${side}" type="button"></button></div>`;
+  box.innerHTML = `<button class="edge${side}" type="button" aria-haspopup="dialog" hidden><span class="mark">${glyph(20)}<span class="bdg" aria-hidden="true" hidden></span></span></button><div role="status"><button class="tab${side}" type="button"></button></div>`;
   const [button, tab] = box.querySelectorAll("button") as unknown as [HTMLButtonElement, HTMLButtonElement];
   root.append(...box.children);
   const count = button.querySelector<HTMLElement>(".bdg")!;
@@ -226,7 +229,7 @@ export function createEdge(host: WidgetHost): Launcher {
     // `detail` is 0 for a click by a key or a script.
     if (!down && e.detail) return;
     down = undefined;
-    host.enter(true);
+    host.enter();
     if (host.isLoading) set("lean", true);
   });
   button.addEventListener("contextmenu", (e) => {
@@ -263,7 +266,9 @@ export function createEdge(host: WidgetHost): Launcher {
     element: button,
     render() {
       const { unread, isOpen } = host;
-      button.hidden = host.isHidden();
+      const large = host.visit();
+      button.hidden = large === undefined || host.isHidden();
+      set("big", !!large);
       set("unread", unread > 0);
       set("gone", isOpen);
       away();

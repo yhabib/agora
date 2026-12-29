@@ -64,7 +64,7 @@ Paste this tag in the HTML of each page of your app, or one time in its layout. 
 ></script>
 ```
 
-Open your app. A small half dot shows at the right edge of the screen. Press it, write a message and send it. The message is now in your inbox. Answer it there: the dot turns orange, and the panel shows your answer. The dot looks for new answers at most one time in 5 minutes.
+Open your app. A half dot shows at the right edge of the screen. It is large for a new person, and small after the first open. Press it, write a message and send it. The message is now in your inbox. Answer it there: the dot turns orange, and the panel shows your answer. The dot looks for new answers at most one time in 5 minutes.
 
 A person can hide the dot. So also add a button to your settings or your menu. It needs no code:
 

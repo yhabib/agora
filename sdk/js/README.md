@@ -225,7 +225,7 @@ const widget = mountAgoraWidget({
 });
 ```
 
-This adds the **edge mark**: a small half dot at the right edge of each screen. It is the same in each app that uses Agora.
+This adds the **edge mark**: a small half dot at the right edge of each screen. It is the same in each app that uses Agora. For a new person, the half dot is large in the first 5 visits, or until the person opens the panel. A visit starts 8 hours or more after the last one.
 
 - A press on the dot opens a panel with a kind, a message field and an optional email. Below 600 px wide, the panel is a bottom sheet.
 - "Point at it" lets the person press the thing that they mean. The app does not get that press. With a mouse, the person can also drag the dot to the thing.

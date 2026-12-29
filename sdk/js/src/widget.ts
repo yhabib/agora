@@ -220,6 +220,8 @@ export interface WidgetHost {
   /** The app hid the entry point, so only the app or the person shows it again. */
   appHidden: boolean;
   isHidden(): boolean;
+  /** Counts a visit of a new person. True: the half dot is large. `undefined`: the device did not answer yet. */
+  visit(): boolean | undefined;
   addStyles(css: string): void;
   /** Reads the colors of the page, now and after a fade. */
   paint(): void;
@@ -231,8 +233,8 @@ export interface WidgetHost {
   /** Loads the code of the panel, before the person needs it. */
   preload(): void;
   open(target?: AgoraWidgetTarget): void;
-  /** Opens what the person expects: the new reply, or the form. `met`: the person found the edge mark. */
-  enter(met?: boolean): void;
+  /** Opens what the person expects: the new reply, or the form. */
+  enter(): void;
   /** Starts the point step. `dragging`: the pointer is down, and its release picks. */
   point(dragging?: boolean): void;
   /** Opens the panel with its menu open. */
@@ -267,6 +269,20 @@ export interface Launcher {
   /** Hides the note. True if there was one. */
   dismiss(): boolean;
   destroy(): void;
+}
+
+/** Kept on the device. */
+interface Mark {
+  /** The person opened the panel or the point step. */
+  met: boolean;
+  /** The person hid the edge mark. */
+  hidden: boolean;
+  /** The counted visits with the large half dot. This version always writes it. */
+  seen: number;
+  /** The start of the last counted visit. */
+  at: number;
+  /** The first note showed. */
+  said: boolean;
 }
 
 type AgoraWidgetTarget = "new" | "messages" | { threadId: number };
@@ -331,8 +347,9 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   }
   addStyles(STYLES);
 
-  /** Kept on the device. */
-  let mark = { met: false, hidden: false };
+  let mark: Mark = { met: false, hidden: false, seen: 0, at: 0, said: false };
+  /** The mark and the receipts were read. */
+  let ready = false;
   let state: AgoraWidgetState = "rest";
   let lastCheck = -Infinity;
   let checking: Promise<void> | undefined;
@@ -355,7 +372,7 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   function save(key: string, value: unknown) {
     void (async () => store.storage.setItem(key, JSON.stringify(value)))().catch(() => undefined);
   }
-  function saveMark(change: Partial<typeof mark>) {
+  function saveMark(change: Partial<Mark>) {
     mark = { ...mark, ...change };
     save(markKey, mark);
   }
@@ -398,6 +415,7 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
       if (mine !== ticket || host.destroyed) return;
       host.isLoading = false;
       host.isOpen = true;
+      if (isEdge && !mark.met) saveMark({ met: true });
       host.paint();
       seat();
       host.launcher?.dismiss();
@@ -416,6 +434,8 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   }
 
   const unreadIn = (r: AgoraReceipt) => countUnread(host.cache.get(r.id) ?? { messages: [] }, r.lastSeenAt);
+
+  const isQuiet = () => mark.met || host.receipts.length;
 
   const life = new AbortController();
   const { signal } = life;
@@ -439,6 +459,15 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     destroyed: false,
     appHidden: !!(options.hidden ?? options.hideButton),
     isHidden: () => host.appHidden || mark.hidden,
+    visit() {
+      if (!ready) return;
+      const now = Date.now();
+      // 5 visits, 8 hours or more apart.
+      const fresh = Math.abs(now - mark.at) >= 28_800_000;
+      const large = intro === "auto" && !isQuiet() && mark.seen < (fresh ? 5 : 6);
+      if (large && fresh && !host.isHidden() && !document.hidden) saveMark({ seen: mark.seen + 1, at: now });
+      return large;
+    },
     addStyles,
     paint() {
       read();
@@ -469,8 +498,7 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
         ready.open(target);
       });
     },
-    enter(met) {
-      if (met && !mark.met) saveMark({ met });
+    enter() {
       const waiting = host.receipts.filter(unreadIn);
       host.open(!waiting.length ? "new" : waiting.length > 1 ? "messages" : { threadId: waiting[0]!.id });
     },
@@ -576,9 +604,10 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
 
   function introduce() {
     const { launcher } = host;
-    if (host.destroyed || mark.met || host.unread || host.isOpen || host.isHidden() || document.hidden || !launcher?.introduce || !launcher.isFree) return;
+    if (!ready) introDue = true;
+    if (!ready || host.destroyed || mark.said || isQuiet() || host.isOpen || host.isHidden() || document.hidden || !launcher?.introduce || !launcher.isFree) return;
     introDue = false;
-    saveMark({ met: true });
+    saveMark({ said: true });
     launcher.introduce();
     host.setState("intro");
   }
@@ -646,21 +675,23 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   document.addEventListener("keydown", onKey, { capture: true, signal });
   root.addEventListener("pointerdown", () => (host.byKey = false), true);
 
+  let marked: unknown;
   if (isEdge) {
     host.launcher = createEdge(host);
     if (shortcut) host.launcher.element.setAttribute("aria-keyshortcuts", shortcut);
     const use = (saved: string | null | undefined) => {
       try {
-        mark = { ...mark, ...JSON.parse(saved || "{}") };
+        const own = JSON.parse(saved || "{}");
+        mark = { ...mark, ...own };
+        // Before `seen`, `met` was also true when only the note showed.
+        if (own.met && !("seen" in own)) mark = { ...mark, met: false, said: true };
       } catch {
         /* A bad value only shows the first meeting again. */
       }
-      host.launcher!.render();
       host.settle();
     };
-    // Most stores answer at once: no flash of a hidden mark.
     const saved = store.storage.getItem(markKey);
-    if (saved && typeof saved === "object") saved.then(use, () => use(null));
+    if (saved && typeof saved === "object") marked = saved.then(use, () => use(null));
     else use(saved);
   } else {
     host.settle();
@@ -682,13 +713,20 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     "visibilitychange",
     () => {
       if (document.hidden) return;
-      if (!host.launcher) loadPill();
+      if (host.launcher) host.launcher.render();
+      else loadPill();
       autoCheck();
       host.announce();
     },
     { signal },
   );
-  void host.loadReceipts();
+  // Most stores answer at once: this is before the first frame.
+  void Promise.all([marked, host.loadReceipts()]).finally(() => {
+    if (host.destroyed) return;
+    ready = true;
+    host.launcher?.render();
+    host.announce();
+  });
   void (async () => (lastCheck = Number(await store.storage.getItem(checkedKey))))().catch(() => undefined);
   setTimeout(autoCheck, 600);
   setTimeout(() => {
