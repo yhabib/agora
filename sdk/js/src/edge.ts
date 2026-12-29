@@ -2,31 +2,32 @@ import { light, readColor, type Rgba } from "./color.js";
 import { badge, EASE, escapeHtml, glyph, Z } from "./shared.js";
 import type { Launcher, WidgetHost } from "./widget.js";
 
-/** `.mark` is the half dot, the disc and the orange dot. `direction` turns it for the left edge. */
+/** `direction` turns the mark for the left edge. */
 const EDGE_STYLES = `
-.edge{position:fixed;top:var(--at);inset-inline-end:calc(env(safe-area-inset-right,0px) + var(--gap,0px));z-index:${Z};display:flex;align-items:center;justify-content:flex-end;
+:host{--off:calc(env(safe-area-inset-right,0px) + var(--gap,0px))}
+.left{--off:env(safe-area-inset-left,0px);--dir:-1}
+.edge{position:fixed;top:var(--at);inset-inline-end:var(--off);z-index:${Z};display:flex;align-items:center;justify-content:flex-end;
 width:22px;height:64px;margin-top:-32px;direction:ltr;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s ${EASE}}
-.edge.left{direction:rtl;inset-inline-end:env(safe-area-inset-left,0px)}
-.mark{position:relative;flex:none;display:grid;place-items:center;width:8px;height:16px;border-radius:20px;border-start-end-radius:0;border-end-end-radius:0;background:var(--mark);color:var(--fg);
+.edge.left{direction:rtl}
+.mark{position:relative;flex:none;display:grid;place-items:center;width:8px;height:16px;border-radius:22px;border-start-end-radius:0;border-end-end-radius:0;background:var(--mark);color:var(--fg);
 transition:width .26s ${EASE},height .26s ${EASE},margin .26s ${EASE},border-radius .26s ${EASE},transform .12s ${EASE},background-color .16s,box-shadow .16s}
 .mark svg{opacity:0;transform:scale(.6);transition:opacity .12s,transform .26s ${EASE}}
-.edge.near .mark,.edge.show .mark{width:11px;height:20px;background:var(--mark-near)}
-.edge.unread .mark{width:12px;height:12px;margin-inline-end:4px;border-radius:20px;background:#c2410c;box-shadow:0 0 0 2px var(--page)}
-.edge.lean,.edge.key{width:60px}
-.edge.lean .mark,.edge.key .mark{width:40px;height:40px;margin-inline-end:8px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
-.edge.lean svg,.edge.key svg{opacity:1;transform:none}
+.edge:is(.near,.show) .mark{width:11px;height:20px;background:var(--mark-near)}
+.edge.unread .mark{width:12px;height:12px;margin-inline-end:4px;border-radius:22px;background:#c2410c;box-shadow:0 0 0 2px var(--page)}
+.edge:is(.lean,.key){width:60px}
+.edge:is(.lean,.key) .mark{width:40px;height:40px;margin-inline-end:8px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.edge:is(.lean,.key) svg{opacity:1;transform:none}
 .edge.key .mark{outline:2px solid var(--fg);outline-offset:2px}
 .edge.press .mark{transform:scale(.94)}
 .edge .bdg{top:-4px;right:-4px;opacity:0;transition:opacity .12s}
-.edge.lean .bdg,.edge.key .bdg{opacity:1}
+.edge:is(.lean,.key) .bdg{opacity:1}
 .edge.away:not(.key){opacity:0;pointer-events:none}
 :host([popover]) .edge,.edge.gone{opacity:0;visibility:hidden;transition:opacity .2s ${EASE},visibility 0s .2s}
-.tab{position:fixed;top:var(--at);right:calc(24px + env(safe-area-inset-right,0px) + var(--gap,0px));z-index:${Z};max-width:min(264px,calc(100vw - 48px));padding:9px 14px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);
-text-align:start;overflow-wrap:anywhere;visibility:hidden;pointer-events:none;opacity:0;transform:translate(22px,-50%) scale(.2);transform-origin:right center;transition:opacity .22s ease-in,transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
-.tab.left{right:auto;left:calc(24px + env(safe-area-inset-left,0px));transform:translate(-22px,-50%) scale(.2);transform-origin:left center}
+.tab{position:fixed;top:var(--at);right:calc(24px + var(--off));z-index:${Z};max-width:min(264px,calc(100vw - 48px));padding:9px 14px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);
+text-align:start;overflow-wrap:anywhere;visibility:hidden;pointer-events:none;opacity:0;transform:translate(calc(22px*var(--dir,1)),-50%) scale(.2);transform-origin:right center;transition:opacity .22s ease-in,transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
+.tab.left{right:auto;left:calc(24px + var(--off));transform-origin:left center}
 .tab.open{visibility:visible;pointer-events:auto;opacity:1;transform:translate(0,-50%);transition:opacity .28s ${EASE},transform .32s ${EASE},translate .26s ${EASE}}
-.edge:is(.lean,.key)+div .tab{translate:-36px}
-.edge.left:is(.lean,.key)+div .tab{translate:36px}
+.edge:is(.lean,.key)+div .tab{translate:calc(-36px*var(--dir,1))}
 .tab b{display:block;font-weight:650;font-size:13.5px}
 .tab span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;color:var(--muted);font-size:12.5px}
 @media (prefers-contrast:more){.edge{--mark:var(--ink);--mark-near:var(--ink)}.tab{border:1px solid var(--fg)}}
@@ -39,11 +40,11 @@ text-align:start;overflow-wrap:anywhere;visibility:hidden;pointer-events:none;op
 .edge,.edge.gone,.edge .bdg,.mark svg{transition:opacity .12s}
 .mark{transition:none}
 .mark svg,.edge.press .mark{transform:none}
-.tab,.tab.left,.tab.open{transform:translate(0,-50%);transition:opacity .12s,visibility .12s}
+.tab,.tab.open{transform:translate(0,-50%);transition:opacity .12s,visibility .12s}
 }
 `;
 
-/** The smallest opacity, from 50%, that gives the half dot 3.2:1 on the page. */
+/** The smallest opacity that gives 3.2:1 on the page. */
 export function markAlpha(ink: Rgba, page: Rgba): number {
   const back = light(page);
   for (let alpha = 50; alpha < 100; alpha += 2) {
@@ -60,18 +61,16 @@ export function isField(el: EventTarget | null | undefined): boolean {
   return el.isContentEditable || (el.matches("input,textarea,select") && !NO_TEXT.test((el as HTMLInputElement).type));
 }
 
-/** The element with the focus, also in a shadow root. */
 export function focused(): Element | null {
   let el = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   return el;
 }
 
-/** What is at the height of the mark, without the last one: `<html>`. */
+/** What is at the height of the mark, without `<html>`. */
 const under = ({ left, at }: WidgetHost) =>
   (document.elementsFromPoint?.(left ? 2 : document.documentElement.clientWidth - 2, (innerHeight * at) / 100) ?? []).slice(0, -1) as HTMLElement[];
 
-/** The half dot and `theme: "auto"` take the colors of the page, or of its opaque wrapper. */
 export function createPaint(host: WidgetHost) {
   const { style, dataset } = host.root.host as HTMLElement;
   const { theme = "auto" } = host.options;
@@ -88,7 +87,7 @@ export function createPaint(host: WidgetHost) {
     }
     const [body, html] = [cover ?? document.body, document.documentElement].map((el) => getComputedStyle(el));
     let ink = readColor(body!.color) ?? [0, 0, 0, 1];
-    // A page with a picture or no color: a light text needs a dark page.
+    // No color: a light text needs a dark page.
     const page = [body, html].map((s) => readColor(s!.backgroundColor)).find((c) => c && c[3] > 0.5) ?? (isLight(ink) ? [17, 17, 17, 1] : [255, 255, 255, 1]);
     // The text color can be on inner elements only.
     if (markAlpha(ink, page as Rgba) === 1) ink = isLight(page) ? [0, 0, 0, 1] : [255, 255, 255, 1];
@@ -110,22 +109,16 @@ export function createEdge(host: WidgetHost): Launcher {
   host.addStyles(EDGE_STYLES);
   const fine = matchMedia("(hover:hover) and (pointer:fine)");
 
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = left ? "edge left" : "edge";
-  button.setAttribute("aria-haspopup", "dialog");
-  button.innerHTML = `<span class="mark">${glyph(20)}<span class="bdg" aria-hidden="true" hidden></span></span>`;
-  root.append(button);
-  const live = document.createElement("div");
-  live.setAttribute("role", "status");
-  live.innerHTML = `<button class="tab${left ? " left" : ""}" type="button"></button>`;
-  root.append(live);
-  const tab = live.firstElementChild as HTMLButtonElement;
+  const side = left ? " left" : "";
+  const box = document.createElement("div");
+  box.innerHTML = `<button class="edge${side}" type="button" aria-haspopup="dialog"><span class="mark">${glyph(20)}<span class="bdg" aria-hidden="true" hidden></span></span></button><div role="status"><button class="tab${side}" type="button"></button></div>`;
+  const [button, tab] = box.querySelectorAll("button") as unknown as [HTMLButtonElement, HTMLButtonElement];
+  root.append(...box.children);
   const count = button.querySelector<HTMLElement>(".bdg")!;
   const { style } = root.host as HTMLElement;
   style.setProperty("--at", `${at}%`);
 
-  /** Keeps the dot off the classic scrollbar of an inner scroll area. */
+  /** Keeps the dot off the scrollbar of an inner area. */
   function measure() {
     if (left) return;
     const edge = document.documentElement.clientWidth;
@@ -142,7 +135,6 @@ export function createEdge(host: WidgetHost): Launcher {
 
   const set = (name: string, on: boolean) => button.classList.toggle(name, on);
 
-  /** Away while the person writes in the app, or the app has the full screen. */
   function away() {
     const vv = window.visualViewport;
     const keyboard = !!vv && vv.height * vv.scale < innerHeight * 0.75;
@@ -190,12 +182,12 @@ export function createEdge(host: WidgetHost): Launcher {
   }
   tab.onclick = () => onTab?.();
 
-  const drop = () => {
-    // The disc stays until the panel is there.
-    if (host.isLoading) return;
-    set("lean", false);
-    set("press", false);
+  const hold = (on: boolean) => {
+    set("lean", on);
+    set("press", on);
   };
+  // The disc stays until the panel is there.
+  const drop = () => host.isLoading || hold(false);
   let down: PointerEvent | undefined;
   const release = () => {
     down = undefined;
@@ -210,14 +202,12 @@ export function createEdge(host: WidgetHost): Launcher {
     if (e.button) return;
     host.preload();
     down = e;
-    set("lean", true);
-    set("press", true);
+    hold(true);
   });
   button.addEventListener("pointermove", (e) => {
     if (!down || Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) <= 8) return;
-    // A finger that moves does not press. A mouse drags the mark.
-    if (e.pointerType === "mouse") return toThing();
-    release();
+    if (e.pointerType === "mouse") toThing();
+    else release();
   });
   button.addEventListener("pointerup", () => set("press", false));
   button.addEventListener("pointercancel", release);
@@ -236,7 +226,6 @@ export function createEdge(host: WidgetHost): Launcher {
     if (!down && e.detail) return;
     down = undefined;
     host.enter(true);
-    // The disc comes back while the panel loads.
     if (host.isLoading) set("lean", true);
   });
   button.addEventListener("contextmenu", (e) => {

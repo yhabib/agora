@@ -302,11 +302,12 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   const client =
     options.client ??
     createAgora({ ...(options as AgoraOptions), endpoint: options.endpoint ?? "", apiKey: options.apiKey ?? "" });
+  const { intro = "auto", shortcut = "Alt+Shift+F" } = options;
   const isEdge = (options.launcher ?? "edge") === "edge";
 
   const element = document.createElement("div");
-  element.setAttribute("data-agora-widget", "");
-  if (options.fontFamily) element.style.fontFamily = options.fontFamily;
+  element.dataset.agoraWidget = "";
+  element.style.fontFamily = options.fontFamily ?? "";
   const root = element.attachShadow({ mode: "open" });
   const home = options.container ?? document.body;
   home.append(element);
@@ -359,19 +360,18 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   }
 
   function load(): Promise<Panel> {
-    loading ??= parts.panel(host).then(
+    return (loading ??= parts.panel(host).then(
       ({ createPanel }) => (panel = createPanel(host)),
       (error) => {
         loading = undefined;
         throw error;
       },
-    );
-    return loading;
+    ));
   }
 
   /**
    * All outside a modal dialog is inert, so the widget is in it while it `shows` something.
-   * The dialog cannot clip or move a popover.
+   * The dialog cannot clip a popover.
    */
   function seat(shows = host.isOpen) {
     let modal: Element | undefined;
@@ -391,7 +391,6 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     void element.offsetWidth;
   }
 
-  /** Opens the panel for `use`, now or when its code is there. */
   function present(use: (panel: Panel) => void) {
     const mine = ++ticket;
     const run = (ready: Panel) => {
@@ -512,10 +511,8 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
       void panel?.announce();
     },
     hide(hidden) {
-      host.appHidden = false;
       if (mark.hidden !== hidden) saveMark({ hidden });
-      host.launcher?.render();
-      host.settle();
+      setHidden(false);
     },
     async loadReceipts() {
       host.receipts = await client.getReceipts();
@@ -529,7 +526,6 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
       for (const { update } of slots.values()) update();
       options.onUnreadChange?.(count);
     },
-    // Each thread costs one request.
     async check(force = false) {
       if (options.replies === false) return;
       await host.loadReceipts();
@@ -544,7 +540,6 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
             if (host.destroyed) return;
             threads.forEach(host.keep);
             await host.loadReceipts();
-            // If a reply waits or a thread failed, the next page checks again.
             save(checkedKey, host.unread || threads.length < host.receipts.length ? 0 : lastCheck);
             if (host.unread) await load().catch(() => undefined);
             await panel?.refresh();
@@ -569,14 +564,19 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
   matchMedia("(prefers-color-scheme:dark)").addEventListener("change", host.paint, { signal });
   host.paint();
 
+  function setHidden(hidden: boolean) {
+    host.appHidden = hidden;
+    host.launcher?.render();
+    host.settle();
+  }
+
   /** A failure is silent: the next check tries again. */
   const autoCheck = (force?: boolean) => void host.check(force).catch(() => undefined);
 
   function introduce() {
     const { launcher } = host;
-    if (mark.met || host.unread || host.isOpen || host.isHidden() || document.hidden || !launcher?.isFree) return;
+    if (host.destroyed || mark.met || host.unread || host.isOpen || host.isHidden() || document.hidden || !launcher?.introduce || !launcher.isFree) return;
     introDue = false;
-    if (!launcher.introduce) return;
     saveMark({ met: true });
     launcher.introduce();
     host.setState("intro");
@@ -619,10 +619,9 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     if (host.isOpen) seat();
   });
 
-  const { shortcut = "Alt+Shift+F" } = options;
   const keys = (shortcut || "").toLowerCase().split("+");
   const letter = keys.pop();
-  /** Option types a character on a Mac: use the key code. */
+  /** Option types another character on a Mac. */
   const isShortcut = (e: KeyboardEvent) =>
     !!letter &&
     [`key${letter}`, `digit${letter}`, letter].some((name) => name === e.code?.toLowerCase() || name === e.key?.toLowerCase()) &&
@@ -678,18 +677,21 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     );
   }
 
-  const onVisible = () => {
-    if (document.hidden) return;
-    if (!host.launcher) loadPill();
-    autoCheck();
-    if (introDue) introduce();
-  };
-  document.addEventListener("visibilitychange", onVisible, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) return;
+      if (!host.launcher) loadPill();
+      autoCheck();
+      host.announce();
+    },
+    { signal },
+  );
   void host.loadReceipts();
   void (async () => (lastCheck = Number(await store.storage.getItem(checkedKey))))().catch(() => undefined);
-  const firstCheck = setTimeout(autoCheck, 600);
-  const firstMeeting = setTimeout(() => {
-    introDue = (options.intro ?? "auto") === "auto";
+  setTimeout(autoCheck, 600);
+  setTimeout(() => {
+    introDue ||= intro === "auto";
     if (introDue) introduce();
   }, 1200);
   scan();
@@ -701,8 +703,6 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     destroy() {
       host.destroyed = true;
       life.abort();
-      clearTimeout(firstCheck);
-      clearTimeout(firstMeeting);
       clearTimeout(faded);
       theme.disconnect();
       watch.disconnect();
@@ -718,10 +718,8 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     point: () => host.point(),
     introduce,
     setHidden(value) {
-      host.appHidden = value;
       host.launcher?.dismiss();
-      host.launcher?.render();
-      host.settle();
+      setHidden(value);
     },
     bind,
     get state() {

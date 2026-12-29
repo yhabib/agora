@@ -1,8 +1,6 @@
-/** What the loader, the launchers and the panel share. */
-
 export const EASE = "cubic-bezier(.23,1,.32,1)";
 
-/** The same for each part: the order in the root decides what is on top. */
+/** The order in the root decides what is on top. */
 export const Z = 2147483000;
 
 export function icon(paths: string, size = 18, width = 2): string {
@@ -20,7 +18,7 @@ export function escapeHtml(s: string): string {
 
 export const badge = (count: number) => (count > 9 ? "9+" : String(count));
 
-/** The words before the panel loads. The other words are in `labels.ts`. */
+/** The other words are in `labels.ts`. */
 export const WORDS = {
   button: "Feedback",
   introTitle: "Problem or idea?",
