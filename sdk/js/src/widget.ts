@@ -600,7 +600,7 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     host.settle();
   }
 
-  /** A failure is silent: the next check tries again. */
+  /** The next check tries again. */
   const autoCheck = (force?: boolean) => void host.check(force).catch(() => undefined);
 
   function introduce() {
@@ -681,10 +681,13 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
     if (shortcut) host.launcher.element.setAttribute("aria-keyshortcuts", shortcut);
     const use = (saved: string | null | undefined) => {
       try {
+        const { met } = mark;
         const own = JSON.parse(saved || "{}");
         mark = { ...mark, ...own };
         // Before `seen`, `met` was also true when only the note showed.
         if (own.met && !("seen" in own)) mark = { ...mark, met: false, said: true };
+        // The panel opened first.
+        if (met) saveMark({ met });
       } catch {
         /* A bad value only shows the first meeting again. */
       }
@@ -704,7 +707,6 @@ export function mountAgoraWidget(options: AgoraWidgetOptions): AgoraWidget {
         host.launcher = createPill(host);
         host.launcher.render();
       },
-      // Tried again when online.
       () => window.addEventListener("online", loadPill, { once: true, signal }),
     );
   }

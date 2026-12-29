@@ -1328,6 +1328,25 @@ describe("large half dot", () => {
     expect(edge.classList.contains("big")).toBe(false);
   });
 
+  it("keeps the stored mark if the panel opens before a slow storage answers", async () => {
+    const { storage, mark } = device({ met: false, hidden: true, seen: 3, at: NOW, said: true });
+    let answer!: () => void;
+    const answers = new Promise<void>((resolve) => (answer = resolve));
+    const slow = {
+      ...storage,
+      getItem: async (key: string) => {
+        const value = await storage.getItem(key);
+        await answers;
+        return value;
+      },
+    };
+    const { widget } = await mount(async () => json(201, {}), { storage: slow, namespace: "app" });
+    widget.open();
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mark()).toEqual({ met: true, hidden: true, seen: 3, at: NOW, said: true });
+  });
+
   it("does not count or show the note after destroy()", async () => {
     const { storage, mark } = device();
     mountAgoraWidget({ endpoint: "https://x.icp.net", apiKey: "agp_0123456789abcdef0123456789abcdef", storage, namespace: "app" }).destroy();
