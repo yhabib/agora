@@ -7,11 +7,12 @@ In the code, the name is "the edge mark". Users see only the word "Feedback". Th
 ## The idea
 
 1. **It has a place.** Bottom corners belong to tab bars, timers and toasts. The side edge at 62% of the height is free in most apps. A person who knows the dot from one app finds it in the next app.
-2. **It is one dot with three shapes, and each shape has one meaning.**
+2. **It is one dot with four shapes, and each shape has one meaning.**
 
    | Shape | Meaning |
    |---|---|
    | A gray half dot in the edge | "Feedback is here." |
+   | A large half dot with the glyph | "Feedback is here", for a person who is new |
    | A disc with the glyph | "You are on it." |
    | A full orange dot, out of the edge | "A reply waits." |
 
@@ -24,11 +25,13 @@ A host app cannot change these. An option for one of them breaks the idea.
 | Part | Rule |
 |---|---|
 | Shape at rest | A half dot, 8 px wide and 16 px high, flat side on the edge. Do not use a line: it looks like a scroll thumb. |
-| Shape on contact | A disc of 40 px with the glyph |
+| Shape for a new person | Half of the disc, flat side on the edge: 20 by 40 px with a mouse, 22 by 44 px on touch. It has the text color of the page at 100%, and the glyph of 14 px in the color of the page. It never is wider than the hit area. |
+| Shape on contact | A disc with the glyph: 40 px with a mouse, 44 px on touch. It has the text color of the page, and the glyph has the color of the page. |
+| How long a person is new | 5 visits. A visit starts 8 hours or more after the last one. One open of the panel, by each way, ends it for good. |
 | Shape for a reply | A dot of 12 px, 4 px from the edge, `#C2410C`, with a ring in the color of the page. Shape and color change together, so color is never the only sign. |
 | Orange | It means "a reply waits", and nothing else |
 | Hit area | 22 px wide and 64 px high |
-| Color of the half dot | The text color of the page, at the smallest opacity from 50% that gives a contrast of 3.2:1 |
+| Color of the small half dot | The text color of the page, at the smallest opacity from 50% that gives a contrast of 3.2:1 |
 | Honesty | The list "What is sent with it" is always in the panel |
 
 The host can change the accent color, the radius, the font, the team name, the words, the theme, the height (40% to 75%) and the side of the screen. The side is for an app that has a control at the right edge.
@@ -37,7 +40,12 @@ The host can change the accent color, the radius, the font, the team name, the w
 
 - Nothing moves at rest. No pulse, no loop.
 - A new reply never opens the panel. The dot turns orange, and a note shows the reply one time.
-- The first note ("Problem or idea?") shows one time on each device.
+- The first note ("Problem or idea?") has one line. It shows one time on each device.
+- For a new person, the half dot is large. It does not move, and it does not leave the 22 px of the hit area. So it covers no control of the app.
+- Do not show the full disc at rest. It covers a control at the edge of a row, and on iPhone the package cannot see the controls of the app.
+- The hit area stays 22 px wide, also on touch. A wider area takes the press on a control at the edge of a row.
+- The device keeps the count of the visits. Nothing about it is sent.
+- An old version stored `met: true` when only the note showed. A stored mark without the field `seen` comes from it. That person sees the large half dot, but not the note again.
 - On touch, a finger that moves more than 8 px scrolls the page, and nothing opens. There is no drag from the edge, because browsers use that gesture to go back.
 - With a mouse, a drag from the dot starts the point step.
 - The dot goes away while the person types in the app, when the app has the full screen, and in print.
