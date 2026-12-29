@@ -50,9 +50,11 @@ export function EntryPoint({ team, unread, reply, arrives, intro, introEnters, a
         aria-expanded={false}
         aria-label={unread > 0 ? `Feedback, ${unread} new ${unread === 1 ? "reply" : "replies"}` : "Feedback"}
         onClick={onOpen}
-        className={cn("lp-edge", intro && "lp-near")}
+        className={cn("lp-edge", intro && "lp-big")}
       >
-        {(unread === 0 || arrives) && <span className={cn("lp-half", unread > 0 && "lp-out")} />}
+        {(unread === 0 || arrives) && (
+          <span className={cn("lp-half", unread > 0 && "lp-out")}>{intro && <MarkGlyph className="size-3.5" />}</span>
+        )}
         {unread > 0 && <span onAnimationEnd={reply === null ? onEnd : undefined} className={cn("lp-reply", arrives && "lp-orange")} />}
         <span className="lp-disc">
           <MarkGlyph className="size-5" />
@@ -71,9 +73,6 @@ export function EntryPoint({ team, unread, reply, arrives, intro, introEnters, a
           <div className="lp-tabs lp-intro">
             <button type="button" onClick={onOpen} className={cn(introEnters && "lp-tab")}>
               <b>Problem or idea?</b>
-              <span>
-                <Press /> the dot at this edge. It is on each screen.
-              </span>
             </button>
           </div>
         )

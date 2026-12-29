@@ -350,9 +350,15 @@
   z-index: 3;
 }
 .lp-edge {
+  --lp-size: 40px;
   width: 22px;
   height: 64px;
   margin-top: -32px;
+}
+@media (pointer: coarse) {
+  .lp-edge {
+    --lp-size: 44px;
+  }
 }
 .lp-edge > * {
   position: absolute;
@@ -367,12 +373,19 @@
   background: var(--fg);
   opacity: 0.5;
 }
-.lp-near > .lp-half {
-  top: 22px;
-  width: 11px;
-  height: 20px;
-  border-radius: 11px 0 0 11px;
-  opacity: 0.8;
+/* A new person sees half of the disc. */
+.lp-big > .lp-half {
+  top: calc(32px - var(--lp-size) / 2);
+  display: grid;
+  place-items: center;
+  width: calc(var(--lp-size) / 2);
+  height: var(--lp-size);
+  border-radius: 22px 0 0 22px;
+  color: var(--surface);
+  opacity: 1;
+}
+.lp-big + .lp-tabs {
+  transform: translateX(-6px);
 }
 .lp-reply {
   top: 26px;
@@ -383,17 +396,21 @@
   box-shadow: 0 0 0 2px var(--surface);
 }
 .lp-disc {
-  top: 12px;
+  top: calc(32px - var(--lp-size) / 2);
   right: 8px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  width: var(--lp-size);
+  height: var(--lp-size);
+  background: var(--fg);
+  color: var(--surface);
+  box-shadow: 0 6px 18px -4px rgb(16 16 24 / 0.32);
   opacity: 0;
   transform: scale(0.8);
   pointer-events: none;
+}
+.dark .lp-disc {
+  box-shadow: 0 6px 18px -4px rgb(0 0 0 / 0.6);
 }
 .lp-disc,
 .lp-tabs {

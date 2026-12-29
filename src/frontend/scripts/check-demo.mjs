@@ -180,7 +180,7 @@ const scenarios = {
   },
   "21. The first meeting": () => {
     assert.equal(bug.intro, "gym");
-    assert.match(guide(bug, false), /Press the small dot at the right edge of the app\.$/);
+    assert.match(guide(bug, false), /Press the dot at the right edge of the app\.$/);
   },
   "22. The first meeting ends": () => {
     const s = run(bug, e("openWidget"));

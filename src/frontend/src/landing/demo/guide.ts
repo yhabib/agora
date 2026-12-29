@@ -1,10 +1,10 @@
 import { APPS, type AppId } from "./data";
 import { needs, openCards, threadOf, type Demo } from "./state";
 
-const PRESS_DOT = "Press the small dot at the right edge of the app.";
+const PRESS_DOT = "Press the dot at the right edge of the app.";
 
 /** The guide asks for a press on the dot of the app on the phone now. */
-export const asksForDot = (s: Demo) => /Press the (small )?dot/.test(guide(s, false));
+export const asksForDot = (s: Demo) => /Press the dot/.test(guide(s, false));
 
 /** "Grace gets the orange dot in Baby Log." */
 export const getsDot = (app: AppId) => `${APPS[app].user} gets the orange dot in ${APPS[app].name}.`;
