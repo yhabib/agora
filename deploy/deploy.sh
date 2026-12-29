@@ -24,11 +24,11 @@ warn() {
 load_owner() {
   local owner=deploy/owner.sh ids="$1" name expected
   [ -f "$owner" ] || fail "$owner is missing; copy deploy/owner.example.sh to $owner and fill it in"
-  SUBNET='' IDENTITY='' PRINCIPAL='' BACKEND_ID='' FRONTEND_ID='' SITE_URL='' ICP_MCP=''
+  IDENTITY='' PRINCIPAL='' BACKEND_ID='' FRONTEND_ID='' SITE_URL='' ICP_MCP=''
   ANALYTICS_SRC='' ANALYTICS_SITE='' ANALYTICS_CANISTER=''
   # shellcheck source=deploy/owner.example.sh
   source "$owner"
-  for name in SUBNET IDENTITY PRINCIPAL; do
+  for name in IDENTITY PRINCIPAL; do
     [ -n "${!name}" ] || fail "$name is empty in $owner"
   done
   for name in BACKEND_ID FRONTEND_ID; do
@@ -111,7 +111,8 @@ deploy_engine() {
     grep -q "\"$name\"" "$ids" || fail "$name has no id in $ids; restore it before you deploy"
   done
   # --no-create: a deploy that does not find a canister must stop. A new canister is empty.
-  icp deploy -e "$ENGINE_ENV" --subnet "$SUBNET" --identity "$IDENTITY" --no-create "$@"
+  # The CLI does not permit --subnet or --engine with it: the ids file names the canisters.
+  icp deploy -e "$ENGINE_ENV" --identity "$IDENTITY" --no-create "$@"
   after_engine_deploy
   verify_engine "$ids"
 }

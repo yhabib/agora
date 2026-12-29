@@ -23,6 +23,11 @@ case "$1 $2" in
   "identity principal") echo "${STUB_PRINCIPAL:-me}" ;;
   "canister list") printf 'backend\nfrontend\n' ;;
   "canister metadata") git rev-parse HEAD ;;
+  "deploy "*)
+    # The real CLI refuses these together.
+    [[ " $* " == *" --no-create "* && " $* " =~ \ --(subnet|engine)\  ]] && { echo "error: cannot be used with '--no-create'" >&2; exit 2; }
+    echo "icp $*" >>"$CALLS"
+    ;;
   *) echo "icp $*" >>"$CALLS" ;;
 esac
 STUB
@@ -42,7 +47,7 @@ git remote add origin "$tmp/origin"
 git push -q origin main 2>/dev/null
 
 owner() {
-  printf '%s\n' SUBNET=sub IDENTITY=id PRINCIPAL=me "BACKEND_ID=$backend" "FRONTEND_ID=$frontend" "$@" >deploy/owner.sh
+  printf '%s\n' IDENTITY=id PRINCIPAL=me "BACKEND_ID=$backend" "FRONTEND_ID=$frontend" "$@" >deploy/owner.sh
 }
 
 # check <label> <text of the output, or "" for a deploy> [arguments of the deploy]
@@ -54,7 +59,7 @@ check() {
   if [ -n "$want" ]; then
     [ "$code" -ne 0 ] && [[ "$output" == *"$want"* ]] && ! grep -q '^icp deploy' "$calls" && return
   else
-    [ "$code" -eq 0 ] && grep -q "^icp deploy -e ic --subnet sub --identity id --no-create${*:+ $*}\$" "$calls" && return
+    [ "$code" -eq 0 ] && grep -q "^icp deploy -e ic --identity id --no-create${*:+ $*}\$" "$calls" && return
   fi
   echo "deploy-test: FAILED: $label (exit code $code)"
   printf '%s\n' "$output" | sed 's/^/  /'
@@ -64,8 +69,8 @@ check() {
 check "no owner file" "deploy/owner.sh is missing"
 owner BACKEND_ID=
 check "no backend id" "BACKEND_ID in deploy/owner.sh is not a canister id"
-owner SUBNET=
-check "no subnet" "SUBNET is empty"
+owner IDENTITY=
+check "no identity" "IDENTITY is empty"
 [ ! -e "$ids" ] || { echo "deploy-test: FAILED: a wrong owner file made $ids"; failures=$((failures + 1)); }
 
 owner

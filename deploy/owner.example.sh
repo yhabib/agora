@@ -5,8 +5,7 @@
 # You need this only if you deploy from the source again and again. To install Agora, or to
 # upgrade it with a release, see README.md.
 
-# The subnet of your engine, the icp identity that controls the canisters, and its principal.
-SUBNET=
+# The icp identity that controls the canisters, and its principal.
 IDENTITY=
 PRINCIPAL=
 
