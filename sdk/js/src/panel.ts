@@ -395,7 +395,7 @@ export function createPanel(host: WidgetHost): Panel {
       return;
     }
     const bubble = (author: string, body: string, state = "") =>
-      `<div class="bub ${author}${state}">${author === "team" ? `<small>${escapeHtml(teamName)}</small>` : ""}${escapeHtml(body)}</div>`;
+      `<div class="bub ${author === "team" ? "team" : "user"}${state}">${author === "team" ? `<small>${escapeHtml(teamName)}</small>` : ""}${escapeHtml(body)}</div>`;
     let marked = false;
     const html = [bubble("user", thread.message)];
     for (const m of thread.messages) {
