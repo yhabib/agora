@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { OPEN_STATUSES, type Feedback } from "../../api/types";
+import { mailto } from "../../lib/links";
 import { absolute, ago, shortAgo } from "../../lib/time";
 import { Avatar, displayName } from "../domain";
 import { CopyButton, Skeleton, TOUCH_AREA } from "../ui";
@@ -33,7 +34,7 @@ export function Details({ f, loading }: { f: Feedback; loading: boolean }) {
               {f.name ?? (f.email ? f.email.split("@")[0] : "Anonymous")}
             </div>
             {f.email ? (
-              <a href={`mailto:${f.email}`} className="relative block text-xs text-fg-muted hover:underline max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3.5 min-[1180px]:truncate" title={f.email}>
+              <a href={mailto(f.email)} className="relative block text-xs text-fg-muted hover:underline max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3.5 min-[1180px]:truncate" title={f.email}>
                 {f.email}
               </a>
             ) : (
