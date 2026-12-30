@@ -1,6 +1,6 @@
 {
   "name": "@agora-feedback/client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Client and feedback dot for Agora, a self-hosted feedback inbox. Sends feedback and shows your replies inside your app. No dependencies.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/yhabib/agora/tree/main/sdk/js#readme",

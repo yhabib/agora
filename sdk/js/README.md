@@ -15,7 +15,7 @@ Your app sends feedback with it and shows your replies to the user. You need you
 The package is not on npm at this time. Install it from a [release](https://github.com/yhabib/agora/releases) of Agora. To update it, run the command again with the version of the newer release.
 
 ```sh
-npm install https://github.com/yhabib/agora/releases/download/v0.1.0/agora-feedback-client.tgz
+npm install https://github.com/yhabib/agora/releases/download/v0.1.1/agora-feedback-client.tgz
 ```
 
 From a clone of the repository, `bash scripts/pack-sdk.sh ../my-app` builds the package and installs it in an app.

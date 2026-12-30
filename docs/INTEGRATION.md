@@ -132,7 +132,7 @@ If your app has a Content Security Policy, add these two addresses:
 Use the package if your app has a bundler and you want TypeScript types, callbacks or your own form. The package is not on npm at this time. Install it from a [release](https://github.com/yhabib/agora/releases) of Agora:
 
 ```sh
-npm install https://github.com/yhabib/agora/releases/download/v0.1.0/agora-feedback-client.tgz
+npm install https://github.com/yhabib/agora/releases/download/v0.1.1/agora-feedback-client.tgz
 ```
 
 To update it, run the command again with the version of the newer release.
@@ -281,7 +281,7 @@ export const agora = createAgora({
 
 ### iOS / macOS (SwiftUI)
 
-In Xcode, choose File → Add Package Dependencies…, enter `https://github.com/yhabib/agora`, keep the dependency rule **Up to Next Major Version** with `0.1.0`, and add the **AgoraFeedback** product to your app target.
+In Xcode, choose File → Add Package Dependencies…, enter `https://github.com/yhabib/agora`, keep the dependency rule **Up to Next Major Version** with `0.1.1`, and add the **AgoraFeedback** product to your app target.
 
 Make one client, and share it:
 

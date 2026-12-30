@@ -4,6 +4,8 @@ Each release is a git tag vX.Y.Z. The admin UI, the backend and the web SDK have
 
 ## Unreleased
 
+## 0.1.1
+
 Security fixes:
 
 - **The script tag.** If a page shows HTML of its users, an image with the name `currentScript` could make the dot load a script from another address. Now the dot uses only its own script tag.

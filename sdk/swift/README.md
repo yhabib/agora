@@ -11,13 +11,13 @@ Your iOS or macOS app sends feedback with it and shows your replies to the user.
 
 ## Installation
 
-**Xcode:** File → Add Package Dependencies… → `https://github.com/yhabib/agora` → keep the dependency rule **Up to Next Major Version** with `0.1.0` → add the **AgoraFeedback** library to your app target.
+**Xcode:** File → Add Package Dependencies… → `https://github.com/yhabib/agora` → keep the dependency rule **Up to Next Major Version** with `0.1.1` → add the **AgoraFeedback** library to your app target.
 
 **Package.swift:**
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/yhabib/agora", from: "0.1.0"),
+    .package(url: "https://github.com/yhabib/agora", from: "0.1.1"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [

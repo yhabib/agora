@@ -73,7 +73,7 @@ The Swift tests run only on macOS. CI runs them for you.
 CI also builds the bundle and installs it on a local network. To do the same:
 
 ```sh
-RELEASE_ALLOW_UNRELEASED=1 bash scripts/release.sh v0.1.0 release
+RELEASE_ALLOW_UNRELEASED=1 bash scripts/release.sh v0.1.1 release
 bash scripts/bundle-test.sh release/agora.icp
 ```
 

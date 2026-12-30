@@ -2,7 +2,7 @@
 // Swift Package Manager only reads the manifest at the root of a git repository,
 // so this file exposes the Swift SDK that lives in sdk/swift:
 //
-//     .package(url: "https://github.com/yhabib/agora", from: "0.1.0")
+//     .package(url: "https://github.com/yhabib/agora", from: "0.1.1")
 //     .product(name: "AgoraFeedback", package: "agora")
 //
 // See sdk/swift/README.md. sdk/swift/Package.swift is the same package for local development.
