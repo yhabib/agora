@@ -213,7 +213,7 @@ struct AgoraThreadRow: View {
                     }
                 }
                 if let lastMessage {
-                    Text("\(lastMessage.author == .team ? "Reply" : "You"): \(lastMessage.body)")
+                    Text(verbatim: "\(lastMessage.author == .team ? "Reply" : "You"): \(lastMessage.body)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
