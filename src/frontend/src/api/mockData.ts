@@ -224,7 +224,7 @@ const SEEDS: Seed[] = [
   {
     p: "recipe-box", kind: "question", title: "Will my recipes be deleted?",
     message: "Saw the app is shutting down. How long do I have to export?",
-    who: ["Martha Stewart", "m.stewart@example.com"], platform: "ios", status: "done", age: 700,
+    who: ["Greta Lindholm", "g.lindholm@example.com"], platform: "ios", status: "done", age: 700,
     thread: [["a", "Until December 31st. Settings → Export gives you a ZIP with all recipes as Markdown + photos.", 4], ["u", "Got it, thanks.", 8]],
   },
 
