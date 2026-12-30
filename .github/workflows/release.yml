@@ -1,6 +1,7 @@
 # A tag vX.Y.Z makes a GitHub release. scripts/release.sh builds the files: the bundle agora.icp,
 # the WASMs, the npm package of the web SDK and SHA256SUMS. The notes are the section of the version
 # in CHANGELOG.md. This workflow does not deploy, and it does not publish to npm.
+# Only the job "publish" can write to the repository. It runs no code of the build.
 name: release
 
 on:
@@ -16,11 +17,11 @@ env:
   MOPS_VERSION: 3.5.1
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v5
         with:
@@ -43,6 +44,24 @@ jobs:
           # `icp network start` asks the GitHub API for a version. With no token, it can hit the rate limit.
           ICP_CLI_GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/bundle-test.sh "$RUNNER_TEMP/release/agora.icp"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
 
       - name: Publish the release
         env:
