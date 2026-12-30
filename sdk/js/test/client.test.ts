@@ -354,6 +354,51 @@ describe("storage", () => {
     expect(new URL(second.fetch.mock.calls[0]![0]).searchParams.get("token")).toBe(TOKEN);
   });
 
+  it("respects a clear of another tab", async () => {
+    const storage = memoryStorage();
+    const a = setup(() => json(201, { id: 5, token: TOKEN, status: "new", createdAt: 1 }), { storage });
+    await a.agora.submit({ kind: "bug", message: "x" });
+    const b = setup(() => json(200, {}), { storage });
+    expect(await b.agora.getReceipts()).toHaveLength(1);
+
+    await a.agora.clear();
+    await b.agora.markSeen(5, thread(5, { messages: [{ id: 1, author: "team", body: "Fixed", createdAt: 9 }] }));
+    expect(await storage.getItem("agora:agp_01234567:receipts")).toBe("[]");
+    expect(await b.agora.getReceipts()).toEqual([]);
+  });
+
+  it("keeps the receipts of two tabs", async () => {
+    const storage = memoryStorage();
+    const [a, b] = [1, 2].map((id) => setup(() => json(201, { id, token: TOKEN + id, status: "new", createdAt: id }), { storage }));
+    // The two tabs read the empty storage first.
+    await a!.agora.getReceipts();
+    await b!.agora.getReceipts();
+    await a!.agora.submit({ kind: "bug", message: "x" });
+    await b!.agora.submit({ kind: "bug", message: "y" });
+    const stored = JSON.parse((await storage.getItem("agora:agp_01234567:receipts"))!) as Array<{ id: number }>;
+    expect(stored.map((r) => r.id)).toEqual([2, 1]);
+  });
+
+  it("keeps the new receipt if a slow first read ends after the submission", async () => {
+    const storage = memoryStorage();
+    let free = () => {};
+    let reads = 0;
+    const slow: AgoraStorage = {
+      ...storage,
+      getItem: async (key) => {
+        const value = await storage.getItem(key);
+        if (!reads++) await new Promise<void>((resolve) => (free = resolve));
+        return value;
+      },
+    };
+    const { agora } = setup(() => json(201, { id: 5, token: TOKEN, status: "new", createdAt: 1 }), { storage: slow });
+    const first = agora.getReceipts();
+    await agora.submit({ kind: "bug", message: "x" });
+    free();
+    await first;
+    expect((await agora.getReceipts()).map((r) => r.id)).toEqual([5]);
+  });
+
   it("ignores corrupt stored data", async () => {
     const storage = memoryStorage({ "agora:agp_01234567:receipts": "{not json" });
     const { agora } = setup(() => json(200, {}), { storage });

@@ -107,33 +107,41 @@ export function createAgora(options: AgoraOptions): AgoraClient {
     options.fetch ?? (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : undefined);
   if (!fetchImpl) throw new TypeError("Agora: no global fetch; pass `fetch` in the options");
 
-  // ── Receipt storage (cached, writes serialized) ─────────────────────────
+  // ── Receipt storage (cached for reads, writes serialized) ─────────────────────────
   let cache: AgoraReceipt[] | undefined;
   let queue: Promise<unknown> = Promise.resolve();
   const lastFetched = new Map<number, AgoraThread>();
 
-  async function load(): Promise<AgoraReceipt[]> {
-    if (cache) return cache;
+  async function read(): Promise<AgoraReceipt[]> {
     let parsed: unknown;
     try {
       const raw = await storage.getItem(storageKey);
       parsed = raw ? JSON.parse(raw) : [];
     } catch {
-      parsed = [];
+      return cache ?? [];
     }
-    cache = Array.isArray(parsed)
+    return Array.isArray(parsed)
       ? parsed.filter(
           (r): r is AgoraReceipt =>
             isObject(r) && typeof r.id === "number" && typeof r.token === "string",
         )
       : [];
-    return cache;
   }
 
-  /** Runs read-modify-write updates one at a time so concurrent calls don't lose receipts. */
+  async function load(): Promise<AgoraReceipt[]> {
+    if (cache) return cache;
+    const stored = await read();
+    // An update that ended first has the newer list.
+    return (cache ??= stored);
+  }
+
+  /**
+   * Runs read-modify-write updates one at a time so concurrent calls don't lose receipts.
+   * It reads the storage each time, because another tab can add receipts or clear them.
+   */
   function update(mutate: (receipts: AgoraReceipt[]) => AgoraReceipt[]): Promise<void> {
     const run = queue.then(async () => {
-      const next = mutate([...(await load())]);
+      const next = mutate(await read());
       cache = next;
       await storage.setItem(storageKey, JSON.stringify(next));
     });
