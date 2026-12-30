@@ -466,6 +466,26 @@ If the server answers `not_found` or `invalid_token` for a stored thread (for ex
 
 A user only sees their threads on the device that sent them. Tokens are not synced. If you need cross-device history, store `{ id, token }` in your own backend next to the user's account, and pass `token` explicitly to `getThread`/`reply`.
 
+### When the user signs out
+
+The threads stay on the device after your user signs out of your app. On a shared device, the next person can then open the threads of the last user. So remove them when the user signs out. The feedback stays in Agora.
+
+**With the dot:**
+
+```ts
+await window.agoraFeedback?.client.clear(); // before you load the page for the next person
+```
+
+With the npm package, call `clear()` on your client: `await agora.clear()`. Then load the page again, because the panel can still show an open thread until then. Do the same in the other tabs of your app. With the script tag, `window.agoraFeedback` is there only after the event `agora:ready`, so wait for it if the page is new.
+
+**With Swift:**
+
+```swift
+try await AgoraClient.shared.forgetAll()
+```
+
+If you have an `AgoraThreadsModel`, then call `await feedback.refresh()`, or it keeps the old list.
+
 ## 4. Privacy and security
 
 - **The API key is publishable**, like a Stripe publishable key. Anyone who extracts it from your app can submit feedback to that project and nothing more. Limit abuse with allowed origins on web, rate limits, and key rotation.

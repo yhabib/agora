@@ -24,4 +24,5 @@ Only the newest release gets fixes. To get a fix, upgrade your install (see [REA
 - The feedback is in the memory of your canister, and it is not encrypted there. The operators of the machines of your engine could read it. Do not ask users for secrets.
 - `Origin` is a check for browsers only. A script outside a browser can send any `Origin`.
 - The limits protect the canister, not one user: one person can use the budget of a project for a day (see [docs/API.md](docs/API.md#limits)).
+- The thread tokens stay on the device after a user signs out of your app. On a shared device, your app must remove them (see [docs/INTEGRATION.md](docs/INTEGRATION.md#when-the-user-signs-out)).
 - Each controller of the backend canister can replace its code and can add an admin.
