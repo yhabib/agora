@@ -4,8 +4,10 @@
  */
 import type { DotScript } from "./loader.js";
 
-// No `currentScript`: the tag has `type="module"`, or `again` loaded this file.
-const tag = (document.currentScript ?? document.querySelector("script[data-key][src*='/sdk/dot.js']")) as DotScript | null;
+// No `currentScript`: the tag has `type="module"`, or `again` loaded this file. An element of the page with
+// `name="currentScript"` takes its place, and its address can be the address of an attacker.
+const current = document.currentScript;
+const tag = (current instanceof HTMLScriptElement ? current : document.querySelector("script[data-key][src*='/sdk/dot.js']")) as DotScript | null;
 
 /**
  * An upgrade of Agora removes the old files. A page that holds the old `dot.js` then finds no file, so this

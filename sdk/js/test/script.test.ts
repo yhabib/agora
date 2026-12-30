@@ -26,6 +26,41 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("dot.js", () => {
+  afterEach(() => {
+    vi.doUnmock("../src/script/loader.js");
+    vi.resetModules();
+    Reflect.deleteProperty(document, "currentScript");
+    document.body.replaceChildren();
+  });
+
+  /** Runs `dot.ts` with this `document.currentScript`, and returns the tag that it uses. */
+  async function run(currentScript: Element) {
+    Object.defineProperty(document, "currentScript", { value: currentScript, configurable: true });
+    const mounted = vi.fn(async (_tag: unknown) => undefined);
+    vi.resetModules();
+    vi.doMock("../src/script/loader.js", () => ({ mount: mounted }));
+    await import("../src/script/dot.js");
+    await vi.waitFor(() => expect(mounted).toHaveBeenCalledOnce());
+    return mounted.mock.calls[0]![0];
+  }
+
+  it("uses the script that runs", async () => {
+    const script = tag(BASE);
+    expect(await run(script)).toBe(script);
+  });
+
+  it("does not use an image with the name currentScript", async () => {
+    // A script in the page would load its file, so the query gets the tag from here.
+    const script = tag(BASE);
+    vi.spyOn(document, "querySelector").mockReturnValue(script);
+    const image = document.createElement("img");
+    image.name = "currentScript";
+    image.src = "https://evil.example/x/a.png";
+    expect(await run(image)).toBe(script);
+  });
+});
+
 describe("the script tag", () => {
   it("reads each attribute", () => {
     const options = readOptions(
