@@ -220,11 +220,14 @@ describe("mountAgoraWidget", () => {
     expect(first.widget.state).toBe("rest");
   });
 
-  it("does not submit an empty message and can be destroyed", async () => {
+  it("does not submit an empty message, clears its error on input, and can be destroyed", async () => {
     const { root, fetch, widget } = await mount(async () => json(201, {}));
     root.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
     await flush();
     expect(fetch).not.toHaveBeenCalled();
+    expect(root.querySelector(".error")!.textContent).toBe("Write a message first.");
+    root.querySelector("textarea")!.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(root.querySelector(".error")!.textContent).toBe("");
     widget.destroy();
     expect(document.querySelector("[data-agora-widget]")).toBeNull();
   });

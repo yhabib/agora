@@ -537,6 +537,7 @@ export function createPanel(host: WidgetHost): Panel {
     labelsOnly: options.point === "labels",
     onPick(picked) {
       target = picked;
+      errorEl.textContent = "";
       api.open("new");
     },
     onCancel: () => api.open("new"),
@@ -691,6 +692,7 @@ export function createPanel(host: WidgetHost): Panel {
     // The footer covers the end of a long form.
     mail.scrollIntoView?.({ block: "nearest" });
   });
+  form.addEventListener("input", () => (errorEl.textContent = ""));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (busy) return;
