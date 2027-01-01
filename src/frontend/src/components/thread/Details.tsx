@@ -7,7 +7,17 @@ import { CopyButton, Skeleton, TOUCH_AREA } from "../ui";
 import { unanswered } from "./Timeline";
 
 const KNOWN: Record<string, string> = { appVersion: "App", device: "Device", os: "OS", locale: "Locale" };
-const OTHER: Record<string, string> = { platform: "Platform", url: "URL" };
+const OTHER: Record<string, string> = {
+  platform: "Platform",
+  browser: "Browser",
+  url: "URL",
+  timezone: "Time zone",
+  viewport: "Viewport",
+  display: "Display",
+  screen: "Screen",
+  build: "Build",
+  bundleId: "Bundle ID",
+};
 const PLATFORM: Record<string, string> = { ios: "iOS", macos: "macOS", web: "Web", android: "Android", ipados: "iPadOS" };
 
 /** Metadata keys come from client apps, so "constructor" must not read the prototype. */
@@ -18,7 +28,8 @@ export function Details({ f, loading }: { f: Feedback; loading: boolean }) {
   const rows: Array<[string, string]> = [
     ...Object.keys(KNOWN).flatMap((k): Array<[string, string]> => (meta.has(k) ? [[k, meta.get(k)!]] : [])),
     ...(f.userId ? ([["userId", f.userId]] as Array<[string, string]>) : []),
-    ...f.metadata.filter(([k]) => !Object.hasOwn(KNOWN, k)),
+    // The line "About" above the message shows `about` and `aboutIn`.
+    ...f.metadata.filter(([k]) => !Object.hasOwn(KNOWN, k) && !(meta.get("about") && (k === "about" || k === "aboutIn"))),
   ];
   const waitsForYou = f.unread;
   const since = waitsForYou ? (unanswered(f)?.at ?? f.lastActivityAt) : f.lastActivityAt;
