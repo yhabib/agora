@@ -6,7 +6,7 @@ import { AgoraError, errorMessage, type Me } from "../api/types";
 import { Logo } from "../components/Logo";
 import { Panel } from "../components/SignInPanel";
 import { Splash } from "../components/Splash";
-import { Button, FieldError, Input } from "../components/ui";
+import { Button, FieldError, Textarea } from "../components/ui";
 import { useCopy } from "../lib/clipboard";
 import { networkFlag } from "../lib/ic";
 import { useApi, useSession } from "../lib/session";
@@ -209,16 +209,24 @@ function FirstAdmin({ principal }: { principal: string }) {
         <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-fg-muted">
           Setup code
         </label>
-        <Input
+        {/* A phone is not wide enough for the code, so the field gets a second line there. */}
+        <Textarea
           id={id}
+          code
+          minRows={1}
+          maxRows={4}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
             setError(null);
           }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }}
           readOnly={busy}
           placeholder="0000-0000-0000-0000-0000-0000-0000-0000"
-          look="code"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

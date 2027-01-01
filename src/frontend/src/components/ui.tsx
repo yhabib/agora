@@ -104,6 +104,7 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonProps & { label: s
 const inputBase =
   "rounded-lg border bg-surface text-fg placeholder:text-fg-subtle transition-colors duration-100 disabled:opacity-60";
 const inputBorder = "border-control focus:border-fg";
+const inputInvalid = "border-danger focus:border-danger";
 const inputLooks = {
   text: "h-9 w-full text-base",
   code: "h-9 w-full font-mono text-sm",
@@ -115,7 +116,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     return (
       <input
         ref={ref}
-        className={cn(inputBase, "px-3 max-md:h-11", inputLooks[look], invalid ? "border-danger focus:border-danger" : inputBorder, className)}
+        className={cn(inputBase, "px-3 max-md:h-11", inputLooks[look], invalid ? inputInvalid : inputBorder, className)}
         {...rest}
       />
     );
@@ -125,8 +126,8 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 /** Textarea that grows with its content. */
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
-  TextareaHTMLAttributes<HTMLTextAreaElement> & { minRows?: number; maxRows?: number; bare?: boolean }
->(function Textarea({ className, minRows = 2, maxRows = 14, bare, value, ...rest }, fwd) {
+  TextareaHTMLAttributes<HTMLTextAreaElement> & { minRows?: number; maxRows?: number; bare?: boolean; code?: boolean; invalid?: boolean }
+>(function Textarea({ className, minRows = 2, maxRows = 14, bare, code, invalid, value, ...rest }, fwd) {
   const inner = useRef<HTMLTextAreaElement | null>(null);
   useLayoutEffect(() => {
     const el = inner.current;
@@ -146,7 +147,7 @@ export const Textarea = forwardRef<
       value={value}
       rows={minRows}
       className={cn(
-        bare ? "w-full resize-none bg-transparent text-base text-fg placeholder:text-fg-subtle focus-visible:outline-none" : cn(inputBase, inputBorder, "w-full resize-none px-3 py-2 text-base"),
+        bare ? "w-full resize-none bg-transparent text-base text-fg placeholder:text-fg-subtle focus-visible:outline-none" : cn(inputBase, invalid ? inputInvalid : inputBorder, "w-full resize-none px-3 py-2", code ? "font-mono text-sm" : "text-base"),
         className,
       )}
       {...rest}
