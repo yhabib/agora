@@ -163,7 +163,7 @@ function ProjectView({ p }: { p: Project }) {
       <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-line pt-4">
         <p className="mr-auto text-sm text-fg-muted max-sm:basis-full">Danger zone. Each action asks you to confirm.</p>
         <Button onClick={() => setRotating(true)}>Rotate key</Button>
-        <Button onClick={() => (p.archived ? toggleArchive() : setArchiving(true))}>{p.archived ? "Restore" : "Archive"}</Button>
+        {!p.archived && <Button onClick={() => setArchiving(true)}>Archive</Button>}
         <Button variant="danger-ghost" className="border border-line-strong" onClick={() => setDeleting(true)}>
           Delete project
         </Button>
@@ -206,7 +206,11 @@ function ProjectView({ p }: { p: Project }) {
           if (!o) setConfirmText("");
         }}
         title={`Delete ${p.name}?`}
-        description={`This deletes ${p.feedbackCount} feedback item${p.feedbackCount === 1 ? "" : "s"} with their threads and notes. It cannot be undone.`}
+        description={
+          p.feedbackCount === 0
+            ? "The project has no feedback. You cannot undo this."
+            : `This deletes ${p.feedbackCount} feedback ${p.feedbackCount === 1 ? "item with its" : "items with their"} threads and notes. You cannot undo this.`
+        }
         confirmLabel="Delete project"
         destructive
         loading={del.isPending}
@@ -312,7 +316,8 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
       </span>
       <div className="min-w-0 flex-1">
         <h2 className="text-sm leading-[22px] font-semibold">
-          {n}. {title}
+          <span className="sr-only">Step {n}: </span>
+          {title}
           {done && <span className="sr-only"> (complete)</span>}
         </h2>
         <div className="mt-0.5">{children}</div>

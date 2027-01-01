@@ -34,8 +34,8 @@ export function ButtonPreview({
   const [typed, setTyped] = useState<string | null>(null);
 
   return (
-    <section aria-label="Entry point preview" className="rounded-xl border border-line bg-surface-2 p-4">
-      <h2 className="text-sm font-semibold text-fg-muted">Entry point preview</h2>
+    <section aria-label="Preview of the dot" className="rounded-xl border border-line bg-surface-2 p-4">
+      <h2 className="text-sm font-semibold text-fg-muted">Preview of the dot</h2>
       <div
         aria-hidden
         className="relative mt-3 h-44 overflow-hidden rounded-lg border border-line bg-surface bg-[repeating-linear-gradient(135deg,transparent_0_12px,var(--color-surface-2)_12px_24px)]"
@@ -98,7 +98,7 @@ export function ButtonPreview({
             className="flex size-7 items-center justify-center rounded-full max-md:size-11"
           >
             <span
-              className={cn("size-4 rounded-full", c === color ? "ring-2 ring-fg ring-offset-2 ring-offset-surface-2" : "ring-1 ring-line-strong")}
+              className={cn("size-4 rounded-full", c === color ? "ring-2 ring-fg ring-offset-2 ring-offset-surface-2" : "ring-1 ring-control")}
               style={{ background: c }}
             />
           </button>
