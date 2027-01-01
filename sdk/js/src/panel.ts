@@ -314,8 +314,12 @@ export function createPanel(host: WidgetHost): Panel {
   let toDivider = false;
   let busy = false;
 
-  /** The project takes no more feedback from here: a retry cannot work. */
-  const isClosed = (error: AgoraError) => ["project_archived", "origin_not_allowed", "invalid_key"].includes(error.code);
+  /** A retry cannot work. The warning is for the developer. */
+  function isClosed({ code }: AgoraError): boolean {
+    const closed = ["project_archived", "origin_not_allowed", "invalid_key"].includes(code);
+    if (closed) console.warn(`Agora: ${code}. Check the key and the allowed origins of the project.`);
+    return closed;
+  }
   const errorText = (error: AgoraError) =>
     error.code === "rate_limited"
       ? labels.errorRateLimited
@@ -660,11 +664,12 @@ export function createPanel(host: WidgetHost): Panel {
       const typed = open ? replyField.value : (drafts.get(id) ?? "");
       const restored = typed ? `${text}\n${typed}` : text;
       drafts.set(id, restored);
-      const reason = isClosed(error) ? labels.unavailable : errorText(error);
+      const closed = isClosed(error);
+      const reason = closed ? labels.unavailable : errorText(error);
       failed.set(id, reason);
       if (open) {
         replyField.value = restored;
-        replyForm.hidden = isClosed(error);
+        replyForm.hidden = closed;
         replyError.textContent = reason;
       }
       options.onError?.(error);

@@ -162,7 +162,8 @@ describe("mountAgoraWidget", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["project_archived", "origin_not_allowed", "invalid_key"])("hides the form on %s", async (code) => {
+  it.each(["project_archived", "origin_not_allowed", "invalid_key"])("hides the form on %s, and names the code in the console", async (code) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { root } = await mount(async () => json(403, { error: { code, message: "no" } }));
     root.querySelector<HTMLTextAreaElement>("textarea")!.value = "hello";
     root.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -170,6 +171,9 @@ describe("mountAgoraWidget", () => {
     await flush();
     expect(root.querySelector("form")!.hidden).toBe(true);
     expect(root.querySelector<HTMLElement>(".na")!.hidden).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]![0]).toContain(code);
+    warn.mockRestore();
   });
 
   it("does not send a wrong email address, and says so in the language of the app", async () => {
