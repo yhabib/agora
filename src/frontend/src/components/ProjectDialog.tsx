@@ -1,7 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useCreateProject, useUpdateProject } from "../api/queries";
-import { PROJECT_COLORS, errorMessage, type Project } from "../api/types";
+import { AgoraError, PROJECT_COLORS, errorMessage, type Project } from "../api/types";
 import { cn } from "../lib/cn";
 import { colorOf } from "./domain";
 import { Button, Dialog, FieldError, IconButton, Input, Label, Textarea } from "./ui";
@@ -71,6 +71,8 @@ function ProjectForm({
   const [originDraft, setOriginDraft] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  /** The ID that the backend refused, because another project has it. */
+  const [takenId, setTakenId] = useState<string | null>(null);
   const create = useCreateProject();
   const update = useUpdateProject();
   const pending = create.isPending || update.isPending;
@@ -81,6 +83,15 @@ function ProjectForm({
     id: editing ? null : !ID_RE.test(effectiveId) ? "2–40 characters: lowercase letters, digits and dashes." : null,
     origin: originDraft.trim() && !validOrigin(originDraft.trim()) ? "Use a full origin like https://app.example.com" : null,
   };
+
+  const nameError = submitted ? errors.name : null;
+  const idError =
+    effectiveId !== "" && effectiveId === takenId
+      ? "A project with this ID already exists. Use a different ID."
+      : // The ID comes from the name, so an empty name has one error.
+        submitted && (idTouched || !errors.name)
+        ? errors.id
+        : null;
 
   const addOrigin = () => {
     const o = originDraft.trim().replace(/\/$/, "");
@@ -98,14 +109,17 @@ function ProjectForm({
     const input = { name: name.trim(), description: description.trim(), color, allowedOrigins: allOrigins };
     const opts = {
       onSuccess: (p: Project) => onDone(p),
-      onError: (err: unknown) => setServerError(errorMessage(err)),
+      onError: (err: unknown) => {
+        if (!editing && err instanceof AgoraError && err.code === "conflict") setTakenId(effectiveId);
+        else setServerError(errorMessage(err));
+      },
     };
     if (editing) update.mutate({ id: project.id, input }, opts);
     else create.mutate({ id: effectiveId, ...input }, opts);
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
+    <form onSubmit={submit} onChange={() => setServerError(null)} noValidate className="space-y-4">
       <div>
         <Label htmlFor="p-name">Name</Label>
         <Input
@@ -114,10 +128,11 @@ function ProjectForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Gym Tracker"
-          invalid={submitted && !!errors.name}
+          invalid={!!nameError}
+          aria-invalid={!!nameError}
           maxLength={80}
         />
-        <FieldError>{submitted && errors.name}</FieldError>
+        <FieldError>{nameError}</FieldError>
       </div>
       <div>
         <Label htmlFor="p-id" hint={editing ? "Can't be changed" : "Used in URLs and the API"}>
@@ -133,9 +148,10 @@ function ProjectForm({
           }}
           placeholder="gym-tracker"
           look="code"
-          invalid={submitted && !!errors.id}
+          invalid={!!idError}
+          aria-invalid={!!idError}
         />
-        <FieldError>{submitted && errors.id}</FieldError>
+        <FieldError>{idError}</FieldError>
       </div>
       <div>
         <Label htmlFor="p-desc" hint="Optional">
@@ -182,7 +198,15 @@ function ProjectForm({
             {origins.map((o) => (
               <li key={o} className="flex h-8 items-center gap-2 rounded-lg border border-line bg-surface-2 pr-1 pl-3">
                 <span className="min-w-0 flex-1 truncate font-mono text-xs">{o}</span>
-                <IconButton label={`Remove ${o}`} size="xs" tooltip={false} onClick={() => setOrigins(origins.filter((x) => x !== o))}>
+                <IconButton
+                  label={`Remove ${o}`}
+                  size="xs"
+                  tooltip={false}
+                  onClick={() => {
+                    setServerError(null);
+                    setOrigins(origins.filter((x) => x !== o));
+                  }}
+                >
                   <X className="size-3.5" />
                 </IconButton>
               </li>
