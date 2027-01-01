@@ -32,6 +32,14 @@ export function openSignIn(): Promise<Identity> {
   return client().signIn();
 }
 
+/**
+ * True if a failed `getIdentity` needs a new sign-in. Each other error, for example no network, can work later.
+ * The library does not export each class, so the name decides.
+ */
+export function needsSignIn(e: unknown): boolean {
+  return !client().isAuthenticated() || (e instanceof Error && /^Session\w+Error$/.test(e.name));
+}
+
 /** The text for a failed `openSignIn`, or `null` if the person cancelled. */
 export function signInError(e: unknown): string | null {
   const msg = errorMessage(e);

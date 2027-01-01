@@ -5,12 +5,14 @@ import { createCanisterApi } from "../api/canister";
 import { createMockApi } from "../api/mock";
 import { errorMessage, type AgoraApi } from "../api/types";
 import { clearDrafts } from "../components/thread/drafts";
-import { client, openSignIn, signInError } from "./auth";
+import { client, needsSignIn, openSignIn, signInError } from "./auth";
 import { clearSessionFlag, hasSessionFlag, IS_MOCK, MOCK_SIGNED_OUT, mockSignedOut, setSessionFlag } from "./boot";
 
 type State =
   | { status: "loading" }
   | { status: "signed-out"; error: string | null }
+  /** The device has a session, but Internet Identity did not answer. */
+  | { status: "unreachable"; error: string }
   | { status: "signed-in"; api: AgoraApi };
 
 interface SessionCtx {
@@ -18,6 +20,8 @@ interface SessionCtx {
   signingIn: boolean;
   /** Must be called synchronously from a click handler (Safari popup rules). */
   signIn: () => void;
+  /** Tries to restore the session again. */
+  retry: () => void;
   /** Ends the session, then loads `/` again. */
   signOut: () => Promise<void>;
 }
@@ -42,6 +46,7 @@ function apiFor(identity: Identity): State {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const [signingIn, setSigningIn] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>(() => {
     if (IS_MOCK) {
       return mockSignedOut() ? { status: "signed-out", error: null } : { status: "signed-in", api: mockApi() };
@@ -73,8 +78,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         const identity = await c.getIdentity();
         if (!cancelled) setState(apiFor(identity));
-      } catch {
-        if (!cancelled) setState({ status: "signed-out", error: null });
+      } catch (e) {
+        if (cancelled) return;
+        setState(needsSignIn(e) ? { status: "signed-out", error: null } : { status: "unreachable", error: errorMessage(e) });
       }
     }
     void init();
@@ -82,14 +88,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!c.isAuthenticated()) {
         qc.clear();
         endDrafts();
-        setState((s) => (s.status === "signed-in" ? { status: "signed-out", error: null } : s));
+        setState((s) => (s.status === "signed-in" || s.status === "unreachable" ? { status: "signed-out", error: null } : s));
       }
     });
     return () => {
       cancelled = true;
       unsub();
     };
-  }, [qc]);
+  }, [qc, attempt]);
+
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
+  }, []);
 
   const signIn = useCallback(() => {
     if (IS_MOCK) {
@@ -140,7 +151,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     window.location.assign("/");
   }, [qc]);
 
-  const value = useMemo(() => ({ state, signingIn, signIn, signOut }), [state, signingIn, signIn, signOut]);
+  const value = useMemo(() => ({ state, signingIn, signIn, retry, signOut }), [state, signingIn, signIn, retry, signOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

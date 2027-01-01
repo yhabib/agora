@@ -14,9 +14,10 @@ import { NoAccess } from "./NoAccess";
 
 /** Session + admin gate in front of every app route. */
 export function Gate() {
-  const { state } = useSession();
+  const { state, retry } = useSession();
   if (state.status === "loading") return <Splash />;
   if (state.status === "signed-out") return <SignIn error={state.error} />;
+  if (state.status === "unreachable") return <GateError message={state.error} onRetry={retry} />;
   return <AdminGate />;
 }
 
