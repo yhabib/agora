@@ -74,7 +74,7 @@ Credentials: `?key=agp_…` (or one of the headers listed above)
   "title": "Timer resets",          // optional, ≤ 200
   "name": "Ana",                    // optional, ≤ 100
   "email": "ana@example.com",       // optional, ≤ 254, must contain "@"
-  "userId": "user-123",             // optional, ≤ 200 — your app's own user reference
+  "userId": "user-123",             // optional, ≤ 200: your app's own user reference
   "metadata": {                     // optional, ≤ 20 keys; key ≤ 50, value ≤ 500
     "appVersion": "1.4.2",
     "platform": "ios",

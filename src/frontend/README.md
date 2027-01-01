@@ -1,4 +1,4 @@
-# Agora — admin web UI
+# Agora: admin web UI
 
 The back office for Agora: one inbox for feedback, bug reports and feature requests from all your apps.
 Vite + React 19 + TypeScript + Tailwind CSS v4, served from a certified static-site canister.
@@ -8,7 +8,7 @@ Vite + React 19 + TypeScript + Tailwind CSS v4, served from a certified static-s
 ```bash
 npm ci                 # install (lockfile is committed)
 
-npm run dev:mock       # UI only, no backend, no Internet Identity — in-memory demo data
+npm run dev:mock       # UI only, no backend, no Internet Identity: in-memory demo data
 npm run dev            # against a local network (see below)
 npm run build          # production build into dist/, server render, type-check, checks of dist/
 npm run lint           # eslint
