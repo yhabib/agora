@@ -5,6 +5,17 @@ import { cn } from "../../lib/cn";
 import { absolute, shortAgo } from "../../lib/time";
 import { KindIcon, PriorityIcon, ProjectDot, STATUS_META, StatusIcon, displayName } from "../domain";
 
+/** The preview without the words that the title shows. A feedback with no title of its own gets the start of its message as title. */
+function restOf({ title, preview }: FeedbackSummary): string {
+  const cut = title.endsWith("…");
+  const start = cut ? title.slice(0, -1) : title;
+  const rest = preview.trimStart();
+  if (!rest.startsWith(start)) return preview;
+  const after = rest.slice(start.length);
+  // "Time" is not the start of "Timer resets".
+  return cut || /^(\s|$)/.test(after) ? after.trim() : preview;
+}
+
 export const FeedbackRow = memo(function FeedbackRow({
   item,
   project,
@@ -31,6 +42,7 @@ export const FeedbackRow = memo(function FeedbackRow({
 }) {
   const time = Math.max(item.lastActivityAt, item.createdAt);
   const needsYou = item.unread;
+  const rest = restOf(item);
   // On a touch screen, a long press selects the row. While a selection exists, a tap does.
   const press = useRef({ x: 0, y: 0, timer: 0, touch: false, long: false });
   const endPress = () => window.clearTimeout(press.current.timer);
@@ -121,7 +133,8 @@ export const FeedbackRow = memo(function FeedbackRow({
           </span>
         )}
         <span className="min-w-0 flex-1 truncate">
-          {displayName(item.name, item.email)} · {item.preview}
+          {displayName(item.name, item.email)}
+          {rest && ` · ${rest}`}
         </span>
         {(item.priority === "urgent" || item.priority === "high") && (
           <span title={`Priority: ${item.priority}`} className="flex">
