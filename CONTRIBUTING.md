@@ -38,7 +38,7 @@ icp deploy
 icp canister logs backend
 ```
 
-`icp deploy` prints the address of the admin UI. Open it, sign in with Internet Identity, and enter the setup code from the log. `icp network stop` stops the network.
+`icp deploy` prints two addresses. The admin UI is the one after `frontend:`. Open it, sign in with Internet Identity, and enter the setup code from the log. `icp network stop` stops the network.
 
 To test the HTTP API, run `bash scripts/smoke.sh`. It makes a project, so the identity of your `icp` CLI must be an admin first:
 

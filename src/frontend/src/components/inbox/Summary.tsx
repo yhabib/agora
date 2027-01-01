@@ -74,7 +74,7 @@ function LongestWait() {
   if (!item) return null;
   return (
     <p className="mt-2 text-base text-fg-muted [overflow-wrap:anywhere]">
-      {displayName(item.name, item.email)} waits the longest: “{item.title}”, {duration(item.lastActivityAt)}.{" "}
+      {displayName(item.name, item.email)} waits the longest: “{item.title}”, {duration(Math.max(item.lastActivityAt, item.createdAt))}.{" "}
       <Link to={{ pathname: `/inbox/${item.id}`, search }} className="font-semibold text-fg underline underline-offset-[3px]">
         Open it
       </Link>

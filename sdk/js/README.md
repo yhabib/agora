@@ -103,7 +103,7 @@ import { AgoraError } from "@agora-feedback/client";
 try {
   await agora.submit({ kind: "bug", message });
 } catch (e) {
-  if (e instanceof AgoraError && e.code === "rate_limited") toast("Slow down a little");
+  if (e instanceof AgoraError && e.code === "rate_limited") toast("Too many messages. Try again later.");
   else if (e instanceof AgoraError && e.retryable) toast("Couldn't send. Try again?");
   else throw e;
 }

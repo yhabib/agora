@@ -226,7 +226,7 @@ export class AgoraError extends Error {
       case "conflict":
         return new AgoraError(code, capitalize(detail ?? "That conflicts with existing data."));
       case "rateLimited":
-        return new AgoraError(code, "Slow down — too many requests. Try again in a moment.");
+        return new AgoraError(code, "Too many requests. Try again in a minute.");
       case "network":
         return new AgoraError(code, detail ?? "Couldn't reach the Internet Computer. Check your connection.");
     }
