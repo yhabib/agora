@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { useAddNote, useIsWriting, useReply, useUpdateFeedback } from "../../api/queries";
@@ -33,6 +33,14 @@ export function Composer({
   const update = useUpdateFeedback();
   const writing = useIsWriting(f.id);
   const ref = useRef<HTMLTextAreaElement>(null);
+  /** The tab on the screen, or null after you leave the thread. */
+  const shown = useRef<Mode | null>(null);
+  useEffect(() => {
+    shown.current = mode;
+    return () => {
+      shown.current = null;
+    };
+  }, [mode]);
 
   const isNote = mode === "note";
   const write = isNote ? note : reply;
@@ -54,11 +62,17 @@ export function Composer({
     // `mutateAsync`: the draft must clear even if you move to another thread before the reply arrives.
     try {
       await write.mutateAsync({ id, body: sent });
-      clearSent(id, mode, sent);
-      if (!close) return;
+    } catch (e) {
+      // The draft stays. Its tab shows the error, so a toast is only for a person who left the tab.
+      if (shown.current !== mode) toast.error(errorMessage(e));
+      return;
+    }
+    clearSent(id, mode, sent);
+    if (!close) return;
+    try {
       await update.mutateAsync({ id, patch: { status: "done" } });
     } catch {
-      return; // The mutation cache shows the toast, and the draft stays.
+      return; // The mutation cache shows the toast.
     }
     toast.success("Sent and closed", {
       id: `status-${id}`,

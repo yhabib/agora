@@ -382,11 +382,12 @@ export function useIsWriting(id: number) {
   return useIsMutating({ mutationKey: WRITE_KEY, predicate: (m) => (m.state.variables as { id?: number })?.id === id }) > 0;
 }
 
-function useFeedbackWrite<V>(fn: (v: V) => Promise<Feedback>) {
+function useFeedbackWrite<V>(fn: (v: V) => Promise<Feedback>, silent = false) {
   const qc = useQueryClient();
   return useMutation({
     mutationKey: WRITE_KEY,
     mutationFn: fn,
+    meta: silent ? { silent: true } : undefined,
     onSuccess: (f) => {
       writeDetail(qc, f);
       void qc.invalidateQueries({ queryKey: keys.lists, refetchType: "none" });
@@ -397,12 +398,14 @@ function useFeedbackWrite<V>(fn: (v: V) => Promise<Feedback>) {
 
 export function useReply() {
   const api = useApi();
-  return useFeedbackWrite(({ id, body }: { id: number; body: string }) => api.reply(id, body));
+  // The composer shows the error.
+  return useFeedbackWrite(({ id, body }: { id: number; body: string }) => api.reply(id, body), true);
 }
 
 export function useAddNote() {
   const api = useApi();
-  return useFeedbackWrite(({ id, body }: { id: number; body: string }) => api.addNote(id, body));
+  // The composer shows the error.
+  return useFeedbackWrite(({ id, body }: { id: number; body: string }) => api.addNote(id, body), true);
 }
 
 export function useDeleteNote() {
