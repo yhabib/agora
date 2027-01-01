@@ -1,6 +1,6 @@
 import { ChevronDown, ListChecks, Mail, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate, useNavigationType, useParams } from "react-router";
+import { useNavigate, useNavigationType, useParams } from "react-router";
 import { useFeedback, useInbox, useProjects, useStats } from "../api/queries";
 import { OPEN_STATUSES, STATUSES, errorMessage, type Feedback, type FeedbackSummary, type Status } from "../api/types";
 import { MobileBar } from "../components/AppShell";
@@ -8,8 +8,9 @@ import { STATUS_META, StatusIcon } from "../components/domain";
 import { useTriage } from "../components/inbox/actions";
 import { FilterChips, FilterMenu, SearchBox } from "../components/inbox/Filters";
 import { FeedbackRow, RowSkeleton } from "../components/inbox/Row";
+import { FirstStep } from "../components/inbox/FirstStep";
 import { Summary } from "../components/inbox/Summary";
-import { Button, EmptyState, IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Segmented, buttonClass } from "../components/ui";
+import { Button, EmptyState, IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Segmented } from "../components/ui";
 import { cn } from "../lib/cn";
 import { LIST_ID, focusList } from "../lib/focus";
 import { useHotkeys } from "../lib/hotkeys";
@@ -354,16 +355,12 @@ export function InboxPage() {
                 }
               />
             ) : items.length === 0 && stats.data?.total === 0 ? (
-              <EmptyState
-                title="No feedback yet."
-                action={
-                  <Link to="/projects" className={buttonClass("primary")}>
-                    Go to projects
-                  </Link>
-                }
-              >
-                Connect an app to start.
-              </EmptyState>
+              // On a wide screen, the thread area shows the next step.
+              desktop || params.status !== "open" || !projects.data ? (
+                <EmptyState title="No feedback here." />
+              ) : (
+                <FirstStep projects={projects.data} />
+              )
             ) : (
               <>
                 <div ref={listRef} id={LIST_ID}
@@ -438,7 +435,7 @@ export function InboxPage() {
       {showDetail && (
         <section aria-label="Feedback detail" className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
           {openId === null ? (
-            <Summary projects={projectList} />
+            <Summary projects={projects.data} />
           ) : (
             <FeedbackDetail
               key={openId}

@@ -5,6 +5,7 @@ import { cn } from "../../lib/cn";
 import { dayLabel, duration } from "../../lib/time";
 import { ProjectDot, displayName } from "../domain";
 import { Kbd, Skeleton, Tooltip } from "../ui";
+import { FirstStep } from "./FirstStep";
 
 const DAY = 86_400_000;
 const KEYS: Array<[string[], string]> = [
@@ -15,10 +16,19 @@ const KEYS: Array<[string[], string]> = [
   [["?"], "all keys"],
 ];
 
-/** Fills the thread area while no thread is open. */
-export function Summary({ projects }: { projects: Project[] }) {
+/** Fills the thread area while no thread is open. `projects` is undefined until the list loads. */
+export function Summary({ projects }: { projects: Project[] | undefined }) {
   const stats = useStats();
   const n = stats.data?.unread;
+
+  if (stats.data?.total === 0)
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto bg-surface">
+        <div className="max-w-[656px] px-6 py-10 lg:px-12">
+          {projects ? <FirstStep projects={projects} large /> : <Skeleton className="h-9 w-48" />}
+        </div>
+      </div>
+    );
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-surface">
@@ -39,18 +49,20 @@ export function Summary({ projects }: { projects: Project[] }) {
           )}
           {!!n && <LongestWait />}
         </div>
-        <ProjectTable projects={projects} />
+        <ProjectTable projects={projects ?? []} />
         {stats.data && <DailyBars daily={stats.data.daily} at={stats.dataUpdatedAt} />}
-        <div className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-xs text-fg-muted pointer-coarse:hidden">
-          {KEYS.map(([keys, label]) => (
-            <span key={label} className="inline-flex items-center gap-1.5">
-              {keys.map((k) => (
-                <Kbd key={k}>{k}</Kbd>
-              ))}
-              {label}
-            </span>
-          ))}
-        </div>
+        {stats.data && (
+          <div className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-xs text-fg-muted pointer-coarse:hidden">
+            {KEYS.map(([keys, label]) => (
+              <span key={label} className="inline-flex items-center gap-1.5">
+                {keys.map((k) => (
+                  <Kbd key={k}>{k}</Kbd>
+                ))}
+                {label}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
