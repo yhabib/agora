@@ -77,7 +77,7 @@ export function ProjectsPage() {
                   </Button>
                 }
               >
-                A project gives an app its API key. Drop the snippet into your app and feedback starts flowing in.
+                A project gives an app its API key. Add the snippet to your app. Then the feedback arrives in your inbox.
               </EmptyState>
             </Card>
           ) : (

@@ -185,7 +185,7 @@ function Admins() {
 function Appearance() {
   const { theme, setTheme } = useTheme();
   return (
-    <Section title="Appearance" description="Follow your system, or pick a side.">
+    <Section title="Appearance" description="Use the theme of your system, or select one.">
       <Segmented<ThemePref>
         label="Theme"
         value={theme}
