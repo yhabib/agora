@@ -132,7 +132,7 @@ function CliLink() {
   );
 }
 
-const WRONG_CODE = "This code is not correct. Copy the newest line that starts with “Setup code:”.";
+const WRONG_CODE = "This code is not correct. Copy the newest line that has “Setup code:”.";
 
 /** The code in a pasted text, which can be the full line of the log. */
 function codeIn(text: string): string | null {
@@ -201,7 +201,7 @@ function FirstAdmin({ principal }: { principal: string }) {
           then its <b className="font-semibold">Logs</b> tab.
         </li>
         <li>
-          Copy the newest line that starts with <code className="font-mono text-xs">Setup code:</code>
+          Copy the newest line that has <code className="font-mono text-xs">Setup code:</code>
         </li>
         <li>Paste it here.</li>
       </ol>

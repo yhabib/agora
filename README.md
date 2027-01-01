@@ -68,7 +68,7 @@ A new install has no admin. It writes a **setup code** to the log of its backend
 
 1. Open the app from the engine console, and sign in with Internet Identity. The page asks for the setup code.
 2. In the engine console, open the app "Agora", then the canister "Backend", then the tab "Logs". With the CLI, run `icp canister logs backend -e ic` in the folder `agora`.
-3. Copy the code from the newest line that starts with `Setup code:`. Paste it on the page and click "Become the admin".
+3. Copy the code from the newest line that has `Setup code:`. Paste it on the page and click "Become the admin".
 
 The code works one time. Do this soon after the install: until there is an admin, each person who can read the log can become the admin. **Each member of your engine can read the log.** A person outside your engine cannot.
 
