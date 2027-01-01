@@ -58,7 +58,7 @@ icp deploy -e ic --engine <your-engine>
 
 `<your-engine>` is the name of the engine in the console, for example `my-engine`. The engine ID works too. If the command does not find the engine, use `--subnet <subnet-id>` in place of `--engine`. The page "Settings" of the engine shows the two IDs.
 
-The command prints the address of the admin UI. **Keep the folder `agora`:** `.icp/data/mappings/ic.ids.json` holds the ids of your canisters, and you need it to upgrade.
+The command prints two addresses. The admin UI is the address after `frontend:`. **Keep the folder `agora`:** `.icp/data/mappings/ic.ids.json` holds the ids of your canisters, and you need it to upgrade.
 
 To check the download, get `SHA256SUMS` from the [release](https://github.com/yhabib/agora/releases/latest) and run `sha256sum --ignore-missing -c SHA256SUMS`.
 
