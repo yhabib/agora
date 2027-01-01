@@ -13,7 +13,7 @@
 ## What you get
 
 - **An inbox** with filters, search, statuses, priorities, tags, private notes, bulk actions and keyboard shortcuts.
-- **The dot** for web apps: one script tag, or an npm package. It sets no cookie and has no analytics.
+- **The dot** for web apps: one script tag, or an npm package from the release (it is not on npm). It sets no cookie and has no analytics.
 - **A Swift package** with a feedback form and a list of threads, for iOS and macOS.
 - **An HTTP API** with three requests, for each other platform.
 - **Two canisters** on your engine: a backend and the admin UI. Calls and storage are part of the engine, so there is no extra bill.
