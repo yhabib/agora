@@ -244,7 +244,8 @@ function ProjectView({ p }: { p: Project }) {
 /** Shows only on a day when the rate limits rejected something, or when the day is full. */
 function Limits({ p }: { p: Project }) {
   const reset = useResetLimits();
-  const { rejectedToday: rejected, limitedUntil: until } = p;
+  // `limitedUntil` covers only the limit for the day, so the page does not know if the other limits are over.
+  const { rejectedToday: rejected, limitedUntil: until, lastFeedbackAt: last } = p;
   if (!rejected && until === null) return null;
   const requests = `${rejected} ${rejected === 1 ? "request" : "requests"}`;
   return (
@@ -256,7 +257,10 @@ function Limits({ p }: { p: Project }) {
     >
       <p className="min-w-0 flex-1 tabular-nums max-sm:basis-full" role="status">
         {until === null ? (
-          <>The rate limits rejected {requests} today. The project accepts feedback now.</>
+          <>
+            The rate limits rejected {requests} today. {last !== null && `The last feedback arrived ${ago(last)}. `}The project is below
+            its limit for the day.
+          </>
         ) : (
           <>
             <b className="font-semibold">Rate limited.</b> The project received {p.submissionsToday} submissions today, the maximum.{" "}
