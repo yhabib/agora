@@ -111,14 +111,20 @@ export function useNeedsYou(filters: ListFilters, enabled: boolean) {
   return needs;
 }
 
-/** The oldest thread that needs you. The backend sorts by creation time, so this is close, not exact. */
+/**
+ * The thread that needs you with the oldest last activity. That is the message that waits for an answer,
+ * or a later one if the user wrote more than one time: a summary does not have the time of each message.
+ */
 export function useLongestWaiting() {
   const api = useApi();
   return useQuery({
     queryKey: keys.longestWaiting,
     queryFn: async () => {
-      const r = await api.listFeedback({ ...EVERYTHING, unreadOnly: true, sort: "oldest", offset: 0, limit: 1 });
-      return r.items[0] ?? null;
+      // The list starts with the newest activity, so the thread is the last one.
+      const load = (offset: number) => api.listFeedback({ ...EVERYTHING, unreadOnly: true, offset, limit: PAGE_SIZE });
+      const first = await load(0);
+      const { items } = first.total > first.items.length ? await load(first.total - 1) : first;
+      return items.at(-1) ?? first.items.at(-1) ?? null;
     },
     refetchInterval: 60_000,
   });
